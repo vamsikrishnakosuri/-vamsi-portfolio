@@ -35,6 +35,6 @@ export function findAnswer(text, loose = false) {
   const greeting = ANSWERS.find(a => a.id === 'hi').match, rest = t.replace(greeting, '').replace(/^ *(there|vamsi|ai|man|bro|sir|everyone)\b/, '').trim(); if (greeting.test(t) && rest) t = rest;   // "hi, what is AI-AC?" is about AI-AC
   const words = t.split(' ').length, hits = ANSWERS.filter(a => a.match.test(t) && (!a.small || words <= 6)), big = hits.filter(a => !a.small);
   if (loose) return big[0] || hits[0] || null;
-  if (words > 11 || /\b(why|better|best|than|compare|difference|versus|vs|not|don'?t|explain|example|detail\w*|more|monday|tomorrow|salary|visa)\b/.test(t)) return null;
+  if (words > 9 || /\bhow (did|does|was|were|is|long|many|much|big|well)\b|\bwho (built|made|funds?|funded|pays?|else)\b|\bwhat (happened|went|was|were|makes?)\b|\b(why|better|best|than|compare|difference|versus|vs|not|don'?t|explain|example|detail\w*|more|monday|tomorrow|salary|visa)\b/.test(t)) return null;
   return big.length === 1 ? big[0] : big.length ? null : hits[0] || null;
 }
