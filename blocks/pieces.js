@@ -59,9 +59,9 @@ export const FIGURES = [
   { key: 'think', word: 'THINK', name: 'The robot having a bright idea: a light bulb above its raised arm', bg: '#0E3B36', wc: '#8FE3CF', ink: '#F7F4EC', look: ['dotA', 'dotB'], at: {
     arch: [-1.2, -3, 0, 0], loop: [-1.2, -3, 0, -1], c: [-1.2, -.45, 0, 0], long: [-1.2, .95, 0, 0], pill: [-1.2, .93, 0, 1], moon: [-1.98, 1.92, 0, 0], dotA: [-1.98, 1.92, 0, 1], flower: [-.38, 2.06, 0, 0], dotB: [-.38, 2.06, 0, 1],
     butter: [-3.3, -.9, 66, 0], orange: [1.35, .1, 38, 0], sun: [2.75, 2.0, 90, 0], petal: [2.75, 2.0, 0, 0], short: [2.75, 1.6, 0, 0] } },
-  { key: 'listen', word: 'LISTEN', name: 'The robot with one giant ear, and lines of code flying into it', bg: '#BCD3F7', wc: '#2B46F0', ink: '#17191F', look: ['dotA', 'dotB'], at: {
+  { key: 'listen', word: 'LISTEN', name: 'The robot with one giant ear, listening to three lines of code, each deeper than the last', bg: '#BCD3F7', wc: '#2B46F0', ink: '#17191F', look: ['dotA', 'dotB'], at: {
     sun: [-1.9, -2.95, 90, 0], petal: [-1.7, -2.95, 0, 0], c: [-1.8, -.8, 0, 0], long: [-1.8, .6, 0, 0], pill: [-1.8, .58, 0, 1], moon: [-2.58, 1.57, 0, 0], dotA: [-2.58, 1.57, 0, 1], flower: [-.98, 1.71, 0, 0], dotB: [-.98, 1.71, 0, 1],
-    loop: [-3.3, .75, 90, 0], arch: [-.2, .75, -90, 0], orange: [2.9, 1.65, -8, 0], butter: [3.1, .7, 0, 0], short: [2.6, -.25, 8, 0] } },
+    loop: [-3.3, .75, 90, 0], arch: [-.2, .75, -90, 0], orange: [2.55, 1.6, 0, 0], butter: [2.95, .72, 0, 0], short: [3.02, -.16, 0, 0] } },
   { key: 'press', word: 'PRESS', name: 'The robot made of a working program, with an arrow pressing one of its blocks', bg: '#FF9F80', wc: '#17191F', ink: '#17191F', look: ['dotA', 'dotB'], at: {
     arch: [-.35, -3.1, 0, 0], short: [-1.15, -1.25, 0, 0], c: [-.35, .15, 0, 0], butter: [.37, .15, 0, 1], orange: [-.75, 1.55, 0, 0], long: [-.35, 2.25, 0, 0], moon: [-1.13, 3.22, 0, 0], dotA: [-1.13, 3.22, 0, 1], flower: [.47, 3.36, 0, 0], dotB: [.47, 3.36, 0, 1],
     loop: [-1.85, .2, 90, 0], petal: [1.75, .15, -45, 1], pill: [3.3, .15, 0, 1], sun: [1.15, -3.1, 0, 0] } },

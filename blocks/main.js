@@ -112,9 +112,16 @@ async function start() {
   function update(now) { if (!html.classList.contains('stage')) return; goal = where(); if (calm) goal = Math.round(goal); if (now) { gsap.killTweensOf(st); st.T = goal; } else gsap.to(st, { T: goal, duration: calm ? .01 : .55, ease: 'power2.out', overwrite: true });
     const n = Math.round(goal); if (n !== here) { here = n; paint(scenes[n]); chapters.forEach((c, i) => { c.classList.toggle('on', i === n); c.classList.toggle('past', i < n); }); railLinks.forEach((a, i) => { if (i === n) { a.setAttribute('aria-current', 'true'); const r = $('#rail'); r.scrollTo({ left: a.offsetLeft - (r.clientWidth - a.offsetWidth) / 2, behavior: calm ? 'auto' : 'smooth' }); } else a.removeAttribute('aria-current'); }); leave(); } }
   ScrollTrigger.create({ start: 0, end: 'max', onUpdate: () => update() });
-  function go(i) { scrollTo({ top: Math.max(0, centers[i] - innerHeight / 2), behavior: calm ? 'auto' : 'smooth' }); }
-  railLinks.forEach((a, i) => { a.onclick = e => { if (!html.classList.contains('stage')) return; e.preventDefault(); go(i); history.replaceState(null, '', a.hash); }; });
-  $$('a[href^="#"]:not(#rail a)').forEach(a => a.addEventListener('click', e => { if (!html.classList.contains('stage')) return; const i = chapters.findIndex(c => '#' + c.id === a.hash); if (i >= 0) { e.preventDefault(); go(i); chapters[i].querySelector('.copy a, .copy button')?.focus({ preventScroll: true }); } }));
+  const spotOf = i => Math.max(0, centers[i] - innerHeight / 2);
+  /* next door: scroll there, and the blocks rebuild on the way. Further away: a soft bloom of colour grows from the button, the page changes behind it, and the robot settles in */
+  const bloom = $('#bloom i'), land = { s: 1 }; let hop = null, to = 0;
+  function go(i, from) { if (calm) { scrollTo({ top: spotOf(i), behavior: 'instant' }); return; } if (!hop && Math.abs(i - here) < 2) { scrollTo({ top: spotOf(i), behavior: 'smooth' }); return; }
+    to = i; paint(scenes[i]); bloom.style.setProperty('--veil', scenes[i].bg); if (hop && !hop.landed) return;   // changed their mind while it grows: land on the newer choice
+    const again = hop; if (again) again.kill(); hop = gsap.timeline({ onComplete() { hop = null; } });
+    if (again) hop.to(bloom, { opacity: 1, duration: .14 }); else { const b = from ? from.getBoundingClientRect() : { left: innerWidth / 2, top: innerHeight, width: 0, height: 0 }; hop.set(bloom, { x: b.left + b.width / 2, y: b.top + b.height / 2, scale: 0, opacity: 1 }).to(bloom, { scale: Math.hypot(innerWidth, innerHeight) / 120, duration: .36, ease: 'power2.in' }); }
+    hop.add(() => { hop.landed = true; html.classList.add('hopping'); setTimeout(() => html.classList.remove('hopping'), 80); scrollTo({ top: spotOf(to), behavior: 'instant' }); here = -1; update(true); land.s = .84; }).to(land, { s: 1, duration: .75, ease: 'back.out(1.7)' }).to(bloom, { opacity: 0, duration: .42, ease: 'sine.inOut' }, '<.04').set(bloom, { scale: 0 }); }
+  railLinks.forEach((a, i) => { a.onclick = e => { if (!html.classList.contains('stage')) return; e.preventDefault(); go(i, a); history.replaceState(null, '', a.hash); }; });
+  $$('a[href^="#"]:not(#rail a)').forEach(a => a.addEventListener('click', e => { if (!html.classList.contains('stage')) return; const i = chapters.findIndex(c => '#' + c.id === a.hash); if (i >= 0) { e.preventDefault(); go(i, a); chapters[i].querySelector('.copy a, .copy button')?.focus({ preventScroll: true }); } }));
   // tabbing into a chapter brings it on stage
   chapters.forEach((c, i) => c.addEventListener('focusin', () => { if (html.classList.contains('stage') && Math.round(where()) !== i) go(i); }));
 
@@ -155,8 +162,9 @@ async function start() {
   $$('input[name=skill]').forEach(r => r.addEventListener('change', () => skill(r.value)));
   let timers = []; const clearTimers = () => { timers.forEach(clearTimeout); timers = []; };
   $('#knock').onclick = () => { tone(0); pieces.forEach(p => { p.vel.set((Math.random() - .5) * 26, 5 + Math.random() * 15, (Math.random() - .1) * 9); p.rv.set((Math.random() - .5) * 16, (Math.random() - .5) * 16, (Math.random() - .5) * 22); }); };
-  const PROGRAM = [['long', 0, 'when run is clicked'], ['orange', 1, 'repeat 3 times'], ['butter', 2, 'if the sensor is on'], ['short', 3, 'say hello'], ['pill', 2, 'end if'], ['c', 1, 'end repeat']];
-  $('#play').onclick = () => { clearTimers(); PROGRAM.forEach(([id, d, text], i) => { tone(d, i * .55, true); timers.push(setTimeout(() => { pieces.forEach(p => { p.want = 0; }); by[id].want = 1; $('#heard').textContent = text; }, i * 550)); }); timers.push(setTimeout(() => { pieces.forEach(p => { p.want = 0; }); $('#heard').textContent = 'Deeper code, higher note.'; }, PROGRAM.length * 550)); };
+  // the program is the three blocks beside the robot, each one level deeper than the last. The robot only listens
+  const PROGRAM = [['orange', 0, 'repeat 3 times'], ['butter', 1, 'if the sensor is on'], ['short', 2, 'say hello']], STEP = 700;
+  $('#play').onclick = () => { clearTimers(); const up = id => PROGRAM.forEach(([b]) => { by[b].want = b === id ? .75 : 0; }); PROGRAM.forEach(([id, d, text], i) => { tone(d * 2, i * STEP / 1000, true); timers.push(setTimeout(() => { up(id); $('#heard').textContent = text; }, i * STEP)); }); timers.push(setTimeout(() => { up(); $('#heard').textContent = 'Deeper code, higher note.'; }, PROGRAM.length * STEP)); };
   const TREE = [['long', 0, 'when run is clicked', -1], ['orange', 0, 'wait 1 second', -1], ['c', 0, 'repeat 3 times', -1], ['butter', 1, 'say hello', 2], ['short', 0, 'play a chime', -1]], tree = $('#tree'); let cur = 0;
   tree.innerHTML = TREE.map(([, d, t], i) => `<li role="treeitem" id="t${i}" aria-level="${d + 1}" aria-selected="false" ${i === 2 ? 'aria-expanded="true"' : ''} style="padding-left:${12 + d * 22}px">${t}</li>`).join('');
   function pick(i, speak = true) { cur = clamp(i, 0, TREE.length - 1); $$('li', tree).forEach((l, k) => l.setAttribute('aria-selected', k === cur)); tree.setAttribute('aria-activedescendant', 't' + cur); pieces.forEach(p => { p.want = 0; }); by[TREE[cur][0]].want = 1; if (speak) { tone(TREE[cur][1] * 2); $('#treeSay').textContent = cur === 3 ? 'Inside repeat 3 times.' : cur === 2 ? 'Holds one block. Right goes in.' : 'Top level.'; } }
@@ -178,7 +186,7 @@ async function start() {
     out.x = lerp(a[0], b[0], t); out.y = lerp(a[1], b[1], t) + arc * .5; out.z = lerp(a[3], b[3], t) * .62 + arc * 2.4; out.rz = (a[2] + r * t) * Math.PI / 180; out.rx = far && p.k % 2 ? t * Math.PI * 2 : 0; out.ry = far && !(p.k % 2) ? t * Math.PI * 2 : 0; if (t === 1) out.rx = out.ry = 0; out.look = t < .5 ? scenes[i].look : scenes[j].look; out.s = lerp(a[4] || 1, b[4] || 1, t);
     const share = (scenes[i].ring ? 1 - t : 0) + (scenes[j].ring && j !== i ? t : 0); if (share > 0) { const g = ring.place(p.id), e = share; out.x = lerp(out.x, g.x, e); out.y = lerp(out.y, g.y, e); out.z = lerp(out.z, g.z, e); out.rz = lerp(out.rz, g.turn, e); out.s = lerp(out.s, g.s, e); } return out; }
   /* "Me": his real photo on a white disc, with the blocks travelling around its edge */
-  const disc = new THREE.Group(), pic = new THREE.TextureLoader().load(portraitUrl); pic.colorSpace = THREE.SRGBColorSpace; pic.anisotropy = 8;
+  const disc = new THREE.Group(), pic = new THREE.TextureLoader().load(portraitUrl, t => renderer.initTexture(t)); pic.colorSpace = THREE.SRGBColorSpace; pic.anisotropy = 8;
   const coin = new THREE.Mesh(new THREE.CylinderGeometry(1.07, 1.07, .14, 96), new THREE.MeshPhysicalMaterial({ color: '#fff', roughness: .5 })); coin.rotation.x = Math.PI / 2; coin.castShadow = true;
   const white = new THREE.Mesh(new THREE.CircleGeometry(1.07, 96), new THREE.MeshBasicMaterial({ color: '#fff', toneMapped: false })), photo = new THREE.Mesh(new THREE.CircleGeometry(1, 96), new THREE.MeshBasicMaterial({ map: pic, toneMapped: false })); white.position.z = .072; photo.position.z = .076; disc.add(coin, white, photo); scene.add(disc);
   const ring = { t: 0, x: 0, y: 0, r: 1, ws: 1, wx: 0, wy: 0, spot: {}, place(id) { const k = fig.vamsi.ring[id], a = k / 12 * Math.PI * 2 + this.t * .13, g = this.spot, on = id === 'dotA' || id === 'dotB' ? .34 * this.r * .25 : 0, out = this.r * 1.47;
@@ -187,8 +195,8 @@ async function start() {
   function frame(now) { requestAnimationFrame(frame); if (document.hidden || !html.classList.contains('stage')) { last = now; return; }
     const dt = Math.min(.04, (now - last) / 1000); last = now; const t = now / 1000, v = view(), T = st.T, k = 1 - Math.exp(-dt * 7); ptr.idle += dt; ptr.speed *= Math.exp(-dt * 6);
     // blocks: glide to their place in the figure, with a loose spring for anything the visitor does to them
-    const fi = clamp(Math.floor(T), 0, fits.length - 1), fa = fits[fi], fb = fits[Math.min(fi + 1, fits.length - 1)], ft = smooth(T - fi), ws = v.s * lerp(fa.s, fb.s, ft), wy = v.y - lerp(fa.y, fb.y, ft) * ws; world.scale.setScalar(ws); world.position.set(v.stack ? 0 : lerp(fa.dx, fb.dx, ft), wy, 0); if (!calm) { world.rotation.y = lerp(world.rotation.y, ptr.x * .2, k); world.rotation.x = lerp(world.rotation.x, -ptr.y * .1, k); }
-    const place = v.stack ? { s: Math.min(.95, v.w / 4.2, v.h / 8.6), y: v.h * .1 } : { s: 1.2, y: -.35 }; const R = v.stack ? Math.min(1.7, v.w * .28, v.h * .165) : 1.62; Object.assign(ring, { t: calm ? 1.2 : t, r: R, x: v.stack ? 0 : -.75, y: v.stack ? v.h * .14 : .3, ws, wx: world.position.x, wy });
+    const fi = clamp(Math.floor(T), 0, fits.length - 1), fa = fits[fi], fb = fits[Math.min(fi + 1, fits.length - 1)], ft = smooth(T - fi), ws = v.s * lerp(fa.s, fb.s, ft) * land.s, wy = v.y - lerp(fa.y, fb.y, ft) * ws; world.scale.setScalar(ws); world.position.set(v.stack ? 0 : lerp(fa.dx, fb.dx, ft), wy, 0); if (!calm) { world.rotation.y = lerp(world.rotation.y, ptr.x * .2, k); world.rotation.x = lerp(world.rotation.x, -ptr.y * .1, k); }
+    const place = v.stack ? { s: Math.min(.95, v.w / 4.2, v.h / 8.6), y: v.h * .1 } : { s: 1.2, y: -.35 }; const R = (v.stack ? Math.min(1.7, v.w * .28, v.h * .165) : 1.62) * land.s; Object.assign(ring, { t: calm ? 1.2 : t, r: R, x: v.stack ? 0 : -.75, y: v.stack ? v.h * .14 : .3, ws, wx: world.position.x, wy });
     const near2 = clamp(1 - Math.abs(T - ME) / .6, 0, 1), pop = smooth(near2); disc.visible = pop > .002; disc.position.set(ring.x, ring.y, -.1); disc.scale.setScalar(Math.max(.001, R * pop)); if (!calm) { disc.rotation.y = lerp(disc.rotation.y, ptr.x * .3, k); disc.rotation.x = lerp(disc.rotation.x, -ptr.y * .18, k); }
     const at = scenes[Math.round(T)], over = drag ? drag.p : (T > .6 && !document.querySelector('.copy:hover') ? hit() : null); if (over !== hover) { hover = over; canvas.style.cursor = over ? 'grab' : ''; if (over) tone(over.k % 6); }
     bgc.set(at.bg);
@@ -218,7 +226,10 @@ async function start() {
     renderer.render(scene, camera); }
 
   stage = { refresh(now) { ScrollTrigger.refresh(); measure(); here = -1; update(now); }, st, face, pieces, feel }; window.__stage = stage;
-  await document.fonts.ready; fitWords(); measure(); update(true); requestAnimationFrame(frame);
+  await document.fonts.ready; fitWords(); measure(); update(true);
+  // draw everything once before it is needed, so the first far jump doesn't stutter
+  pieces.forEach(p => { p.m.visible = true; }); disc.visible = true; disc.scale.setScalar(.001); renderer.render(scene, camera);
+  requestAnimationFrame(frame);
   if (location.hash) { const i = chapters.findIndex(c => '#' + c.id === location.hash); if (i > 0) { scrollTo({ top: centers[i] - innerHeight / 2, behavior: 'instant' }); update(true); } }
 }
 start().catch(e => { console.error(e); html.classList.remove('stage'); paint(fig.read); });
