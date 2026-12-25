@@ -15,7 +15,7 @@ const chapters = $$('.ch'), fig = Object.fromEntries(FIGURES.map(f => [f.key, f]
 const FACE = { key: 'face', bg: '#0B0D12', wc: '#262B3A', ink: '#F7F4EC', look: [], at: Object.fromEntries(PIECES.map((p, k) => [p.id, [Math.cos(k * 2.4) * 13, Math.sin(k * 2.4) * 9, k * 70, -2]])) };
 const scenes = chapters.map(c => fig[c.dataset.key] || FACE), ME = scenes.findIndex(s => s.key === 'vamsi');
 const SKILLS = {   // on = which block carries which skill; blocks of one group sit a third of the circle apart
-  research: { name: 'Research', say: 'I find out what people really need: co-design, surveys, interviews, usability studies and statistics.', on: { long: 'Co-design', petal: 'Interviews', moon: 'Usability studies' } },
+  research: { name: 'Research', say: "I find out what people really need: co-design, surveys, interviews, usability studies and statistics. I've run several studies with people, and another is under way now.", on: { long: 'Co-design', petal: 'Interviews', moon: 'Usability studies' } },
   design: { name: 'Design', say: 'I sketch it and test it before I build it: Figma, prototypes and interaction design.', on: { flower: 'Figma', c: 'Interaction design', short: 'Prototypes' } },
   build: { name: 'Build', say: 'I ship software that works: JavaScript, Python, C#, React and Chrome extensions.', on: { loop: 'Python', pill: 'C#', arch: 'JavaScript' } },
   include: { name: 'Include', say: 'I make sure it works for everyone: WCAG 2.2, screen readers, keyboard use and audio interfaces.', on: { orange: 'WCAG 2.2', butter: 'Screen readers', sun: 'Audio interfaces' } } };
