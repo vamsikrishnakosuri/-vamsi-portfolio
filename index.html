@@ -2,709 +2,175 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Vamsi Krishna Kosuri — Accessibility & HCI Researcher</title>
-<meta name="description" content="Vamsi Krishna Kosuri is a PhD candidate in Computer Science at the University of North Texas researching accessible programming tools for blind, low-vision, and neurodivergent learners.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Vamsi Krishna Kosuri | AI and HCI researcher</title>
+<meta name="description" content="Vamsi Krishna Kosuri, PhD candidate in AI and human-computer interaction at the University of North Texas, makes programming tools for the people software usually leaves out.">
 <link rel="canonical" href="https://www.vamsikrishnakosuri.com/">
 <meta property="og:type" content="profile">
-<meta property="og:title" content="Vamsi Krishna Kosuri — Accessibility & HCI Researcher">
-<meta property="og:description" content="Interfaces that work for the people they usually leave out. PhD candidate, University of North Texas.">
+<meta property="og:title" content="Vamsi Krishna Kosuri | AI and HCI researcher">
+<meta property="og:description" content="I design AI and programming tools for the people software usually leaves out.">
 <meta property="og:url" content="https://www.vamsikrishnakosuri.com/">
-<meta property="og:image" content="https://www.vamsikrishnakosuri.com/profile.jpg">
-<meta name="twitter:card" content="summary">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='32' fill='%230F2622'/%3E%3Ccircle cx='32' cy='32' r='18' fill='%239FD8C4'/%3E%3Ccircle cx='26' cy='26' r='9' fill='%23F3EEE3' opacity='.9'/%3E%3C/svg%3E">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<meta property="og:image" content="https://www.vamsikrishnakosuri.com/share.jpg">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Vamsi's face drawn in zeros and ones, in front of his name.">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='1' x2='1' y2='0'%3E%3Cstop stop-color='%232B46F0'/%3E%3Cstop offset='.55' stop-color='%23FF6B3D'/%3E%3Cstop offset='1' stop-color='%23FF8FB4'/%3E%3C/linearGradient%3E%3C/defs%3E%3Ccircle cx='32' cy='32' r='32' fill='url(%23g)'/%3E%3Cellipse cx='22' cy='29' rx='5' ry='10' fill='%23fff'/%3E%3Cellipse cx='42' cy='29' rx='5' ry='10' fill='%23fff'/%3E%3C/svg%3E">
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"Person","name":"Vamsi Krishna Kosuri","url":"https://www.vamsikrishnakosuri.com/","image":"https://www.vamsikrishnakosuri.com/profile.jpg","jobTitle":"PhD Candidate, Computer Science","affiliation":{"@type":"CollegeOrUniversity","name":"University of North Texas"},"email":"mailto:kosurivamsi5@gmail.com","sameAs":["https://github.com/vamsikrishnakosuri","https://www.linkedin.com/in/vamsikrishnakosuri/"],"knowsAbout":["Accessibility","Human-Computer Interaction","Block-based programming","Neurodiversity","Blind and low-vision users","WCAG 2.2"]}
 </script>
-<link rel="stylesheet" href="./site.css">
+<meta name="theme-color" content="#0B0D12">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400..800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="./blocks/style.css">
 </head>
 <body>
-<a class="skip" href="#main">Skip to content</a>
-
-<header>
-  <div class="wrap nav">
-    <a class="brand" href="#top">Vamsi Krishna Kosuri</a>
-    <div class="nav-right">
-      <button class="icon-btn" id="menuBtn" type="button" aria-expanded="false" aria-controls="navPanel" aria-label="Open menu" title="Menu">
-        <svg class="i-menu" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h16M4 16h16" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
-        <svg class="i-close" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
-      </button>
-      <nav class="nav-panel" id="navPanel" aria-label="Sections" hidden>
-        <ul>
-        <li><a href="#research"><span class="n">01</span>Research</a></li>
-        <li><a href="#work"><span class="n">02</span>Work</a></li>
-        <li><a href="#publications"><span class="n">03</span>Publications</a></li>
-        <li><a href="#teaching"><span class="n">04</span>Teaching</a></li>
-        <li><a href="#about"><span class="n">05</span>About</a></li>
-        <li><a href="#contact"><span class="n">06</span>Contact</a></li>
-        </ul>
-      </nav>
-      <ul class="hub">
-      <li class="a11y-wrap"><button class="icon-btn" id="a11yBtn" type="button" aria-expanded="false" aria-controls="setPanel" aria-label="Accessibility and display options" title="Accessibility &amp; display">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10.2" fill="none" stroke="currentColor" stroke-width="1.5"/><circle cx="12" cy="6.4" r="1.7" fill="currentColor"/><path d="M6.6 9.4c3.5 1.1 7.3 1.1 10.8 0" stroke="currentColor" stroke-width="1.6" fill="none" stroke-linecap="round"/><path d="M12 9.8v4.3m0 0-2.4 4.6m2.4-4.6 2.4 4.6" stroke="currentColor" stroke-width="1.6" fill="none" stroke-linecap="round"/></svg>
-      </button>
-        <div class="set-panel" id="setPanel" role="group" aria-label="Accessibility and display options" hidden>
-          <p class="set-h">Read</p>
-          <div class="set-row">
-            <button type="button" class="chip act" id="readBtn" aria-pressed="false">Plain text view</button>
-            <button type="button" class="chip act" id="listenBtn" aria-pressed="false">Listen aloud</button>
-          </div>
-          <div class="only-normal">
-            <p class="set-h">Contrast</p>
-            <div class="set-row"><button type="button" class="chip" data-ct="normal" aria-pressed="true">Normal</button><button type="button" class="chip" data-ct="high" aria-pressed="false">High contrast</button></div>
-            <p class="set-h">Colour vision</p>
-            <div class="set-row"><button type="button" class="chip" data-cb="none" aria-pressed="true">Default</button><button type="button" class="chip" data-cb="rg" aria-pressed="false">Red&ndash;green</button><button type="button" class="chip" data-cb="by" aria-pressed="false">Blue&ndash;yellow</button><button type="button" class="chip" data-cb="mono" aria-pressed="false">Monochrome</button></div>
-          </div>
-          <p class="set-h">Text size</p>
-          <div class="set-row"><button type="button" class="chip" data-ts="100" aria-pressed="true">A</button><button type="button" class="chip" data-ts="115" aria-pressed="false">A+</button><button type="button" class="chip" data-ts="130" aria-pressed="false">A++</button></div>
-          <p class="set-h">Motion</p>
-          <div class="set-row"><button type="button" class="chip" data-mo="on" aria-pressed="true">Moving</button><button type="button" class="chip" data-mo="off" aria-pressed="false">Paused</button></div>
-          <p class="set-h">Homepage</p>
-          <div class="set-row"><button type="button" class="chip" data-hm="desk" aria-pressed="true">Desk</button><button type="button" class="chip" data-hm="classic" aria-pressed="false">Classic</button></div>
-          <div class="set-row"><button type="button" class="chip wide" id="setReset">Reset all</button></div>
-        </div>
-      </li>
-    </ul>
-    </div>
+<a class="skip" href="#listen">Skip to the work</a>
+<header class="top">
+  <a class="me" href="#vamsi">Vamsi Krishna Kosuri</a>
+  <div class="tools" role="group" aria-label="Page settings">
+    <button type="button" id="sound" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 0 1 16 0v3a3.5 3.5 0 0 1-7 0 2.5 2.5 0 0 0-2-2.4A3.2 3.2 0 1 1 15 9.5"/></svg><span>Sound off</span></button>
+    <button type="button" id="motion" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 15c3-9 6-9 8-3s5 6 7-1 3-5 5-4"/><circle cx="6" cy="19" r="1.6"/></svg><span>Motion on</span></button>
+    <button type="button" id="plain" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 11h16M4 16h10"/></svg><span>Plain text</span></button>
   </div>
 </header>
 
 <main id="main">
-<section class="hero" id="top" style="border-top:0;padding-top:0">
-  <div class="hero-inner wrap">
-    <p class="kicker">AI and human-computer interaction researcher · PhD candidate, University of North Texas</p>
-    <h1 tabindex="0">Interfaces that work for the people they <em>usually leave out.</em></h1>
-    <p class="lede">I design and study programming tools that work by keyboard, screen reader and sound, and that adapt to how neurodivergent minds learn, using AI where it genuinely helps.</p>
-    <div class="cta cta-classic">
-      <a class="btn primary" href="#work">See the work</a>
-      <button class="btn" type="button" data-open-assistant>Ask my assistant</button>
-    </div>
-  </div>
-  <div class="desk" id="desk">
-    <svg class="desk-art" viewBox="0 0 1200 600" aria-hidden="true" focusable="false">
-      <g class="obj obj-frame">
-        <path d="M240 40 L196 66 M240 40 L284 66"/>
-        <circle cx="240" cy="40" r="3"/>
-        <rect x="180" y="66" width="120" height="146" rx="3"/>
-        <rect x="190" y="76" width="100" height="126" rx="1"/>
-      </g>
-      <g class="obj obj-board">
-        <rect x="860" y="70" width="230" height="170" rx="4"/>
-        <path d="M876 246 H1074"/>
-        <rect x="884" y="94" width="118" height="22" rx="5"/>
-        <rect x="904" y="124" width="118" height="22" rx="5"/>
-        <rect x="924" y="154" width="98" height="22" rx="5"/>
-        <rect x="904" y="184" width="78" height="22" rx="5"/>
-        <circle cx="1046" cy="105" r="4"/><circle cx="1058" cy="135" r="4"/><circle cx="1070" cy="165" r="4"/><circle cx="1058" cy="195" r="4"/>
-        <path d="M1046 105 L1058 135 L1070 165 L1058 195" stroke-dasharray="3 5"/>
-      </g>
-      <g class="obj obj-plant">
-        <path d="M86 470 L94 418 H146 L154 470"/>
-        <path d="M120 418 C118 380 104 360 84 352 C100 372 108 392 118 418"/>
-        <path d="M122 418 C126 372 146 346 170 338 C150 362 136 392 126 418"/>
-        <path d="M120 418 C120 362 120 330 122 300 C130 336 128 378 124 418"/>
-      </g>
-      <g class="obj obj-laptop">
-        <rect x="190" y="330" width="172" height="112" rx="7"/>
-        <rect x="202" y="342" width="148" height="88" rx="2"/>
-        <rect x="212" y="352" width="62" height="14" rx="4"/>
-        <rect x="226" y="372" width="82" height="14" rx="4"/>
-        <rect x="240" y="392" width="54" height="14" rx="4"/>
-        <rect x="226" y="412" width="40" height="12" rx="4"/>
-        <path d="M172 470 L190 442 H362 L380 470 Z"/>
-      </g>
-      <g class="obj obj-mug">
-        <path d="M404 420 V460 Q404 470 414 470 H442 Q452 470 452 460 V420 Z"/>
-        <path d="M452 432 C472 432 472 458 452 458"/>
-        <path class="steam" d="M420 410 C412 398 428 390 420 376"/>
-        <path class="steam s2" d="M438 410 C430 398 446 390 438 376"/>
-      </g>
-      <g class="obj obj-monitor">
-        <rect x="420" y="160" width="360" height="226" rx="14"/>
-        <path d="M584 386 L578 446 H622 L616 386"/>
-        <path d="M540 470 C548 450 652 450 660 470"/>
-      </g>
-      <g class="obj obj-papers">
-        <rect x="792" y="446" width="142" height="24" rx="2"/>
-        <path d="M796 454 H930 M796 462 H930"/>
-        <rect x="798" y="430" width="136" height="14" rx="2" transform="rotate(-3 866 437)"/>
-        <path d="M812 436 H868" transform="rotate(-3 866 437)"/>
-      </g>
-      <g class="obj obj-phones">
-        <path d="M982 436 C982 372 1062 372 1062 436"/>
-        <path d="M992 436 C992 386 1052 386 1052 436"/>
-        <rect x="968" y="430" width="30" height="40" rx="12"/>
-        <rect x="1046" y="430" width="30" height="40" rx="12"/>
-      </g>
-      <g class="obj obj-desk">
-        <path d="M50 470 H1150"/>
-        <path d="M50 470 V492 H1150 V470"/>
-        <path d="M100 492 V600 M1100 492 V600"/>
-      </g>
-      <g class="obj obj-keys">
-        <rect x="668" y="450" width="118" height="20" rx="4"/>
-        <path d="M678 457 H776 M678 463 H700 M708 463 H748 M756 463 H776"/>
-      </g>
-      <g class="obj obj-drawer">
-        <rect x="860" y="500" width="200" height="44" rx="3"/>
-        <path d="M940 522 H980"/>
-      </g>
-      <g class="obj obj-phone">
-        <rect x="536" y="226" width="128" height="226" rx="16"/>
-        <path d="M588 237 H612"/>
-        <circle cx="600" cy="434" r="8"/>
-        <path d="M574 452 L566 470 H634 L626 452"/>
-      </g>
-      <g class="obj obj-lamp">
-        <path class="lamp-glow" d="M1066 350 L1096 362 L1092 470 L996 470 Z"/>
-        <path d="M1112 470 C1116 460 1144 460 1148 470"/>
-        <path d="M1130 464 L1144 384 L1110 334"/>
-        <circle cx="1144" cy="384" r="5"/>
-        <path d="M1110 334 L1088 316 L1066 350 L1096 362 Z"/>
-      </g>
-
-    </svg>
-
-    <div class="desk-screen" aria-hidden="true">
-      <span class="mini-os"><i></i><i></i><i></i><i></i><b>VamsiOS</b></span>
-    </div>
-
-    <svg class="desk-art desk-art-m" viewBox="0 0 400 620" aria-hidden="true" focusable="false">
-      <g class="obj obj-frame">
-        <path d="M64 14 L30 34 M64 14 L98 34"/><circle cx="64" cy="14" r="2.5"/>
-        <rect x="24" y="30" width="80" height="102" rx="2"/>
-        <rect x="32" y="38" width="64" height="86" rx="1"/>
-      </g>
-      <g class="obj obj-board">
-        <rect x="128" y="30" width="248" height="136" rx="4"/>
-        <path d="M142 172 H362"/>
-        <rect x="146" y="50" width="110" height="20" rx="5"/>
-        <rect x="166" y="78" width="110" height="20" rx="5"/>
-        <rect x="186" y="106" width="92" height="20" rx="5"/>
-        <rect x="166" y="134" width="72" height="20" rx="5"/>
-        <circle cx="312" cy="60" r="4"/><circle cx="326" cy="88" r="4"/><circle cx="340" cy="116" r="4"/><circle cx="326" cy="144" r="4"/>
-        <path d="M312 60 L326 88 L340 116 L326 144" stroke-dasharray="3 5"/>
-      </g>
-      <g class="obj obj-desk obj-shelf"><path d="M16 240 H188"/><path d="M30 240 L38 254 M174 240 L166 254"/></g>
-      <g class="obj obj-papers">
-        <rect x="22" y="216" width="72" height="24" rx="2"/>
-        <path d="M26 224 H90 M26 232 H90"/>
-        <rect x="26" y="203" width="68" height="12" rx="2" transform="rotate(-4 60 209)"/>
-      </g>
-      <g class="obj obj-phones">
-        <path d="M114 214 C114 168 172 168 172 214"/>
-        <path d="M122 214 C122 180 164 180 164 214"/>
-        <rect x="104" y="208" width="22" height="32" rx="9"/>
-        <rect x="160" y="208" width="22" height="32" rx="9"/>
-      </g>
-      <g class="obj obj-plant">
-        <path d="M16 430 L22 394 H56 L62 430"/>
-        <path d="M38 394 C36 366 26 352 12 346 C24 360 30 376 36 394"/>
-        <path d="M40 394 C44 360 58 342 74 336 C60 354 50 376 44 394"/>
-        <path d="M38 394 C38 356 39 334 40 314 C46 340 45 370 42 394"/>
-      </g>
-      <g class="obj obj-laptop">
-        <rect x="82" y="330" width="98" height="72" rx="6"/>
-        <rect x="90" y="338" width="82" height="56" rx="2"/>
-        <rect x="96" y="345" width="36" height="9" rx="3"/>
-        <rect x="106" y="358" width="46" height="9" rx="3"/>
-        <rect x="116" y="371" width="30" height="9" rx="3"/>
-        <path d="M70 430 L82 402 H180 L192 430 Z"/>
-      </g>
-      <g class="obj obj-mphone">
-        <rect x="198" y="236" width="88" height="180" rx="15"/>
-        <path d="M232 246 H252"/>
-        <circle cx="242" cy="401" r="7"/>
-        <path d="M226 416 L220 430 H264 L258 416"/>
-      </g>
-      <g class="obj obj-mnote">
-        <rect class="note-fill" x="272" y="212" width="32" height="32" rx="2" transform="rotate(8 288 228)"/>
-        <path d="M279 223 H297 M279 230 H293 M279 237 H287" transform="rotate(8 288 228)"/>
-      </g>
-      <g class="obj obj-mug">
-        <path d="M294 396 V424 Q294 430 300 430 H318 Q324 430 324 424 V396 Z"/>
-        <path d="M324 404 C337 404 337 422 324 422"/>
-        <path class="steam" d="M303 388 C297 378 309 372 303 362"/>
-        <path class="steam s2" d="M315 388 C309 378 321 372 315 362"/>
-      </g>
-      <g class="obj obj-lamp">
-        <path class="lamp-glow" d="M334 302 L360 312 L360 430 L300 430 Z"/>
-        <path d="M352 430 C355 422 383 422 386 430"/>
-        <path d="M370 426 L384 330 L356 288"/>
-        <circle cx="384" cy="330" r="4.5"/>
-        <path d="M356 288 L338 274 L330 304 L356 314 Z" transform="translate(4 -6)"/>
-      </g>
-      <g class="obj obj-desk">
-        <path d="M8 430 H392"/><path d="M8 430 V446 H392 V430"/>
-        <path d="M30 446 V620 M370 446 V620"/>
-      </g>
-      <g class="obj obj-keys">
-        <path d="M104 454 H248"/>
-        <rect x="116" y="458" width="120" height="16" rx="3"/>
-        <path d="M124 464 H228 M124 469 H146 M154 469 H206 M214 469 H228"/>
-      </g>
-      <g class="obj obj-drawer">
-        <rect x="262" y="458" width="104" height="40" rx="3"/>
-        <path d="M300 478 H328"/>
-      </g>
-    </svg>
-    <svg class="desk-art desk-art-top" viewBox="0 0 1200 600" aria-hidden="true" focusable="false">
-      <g class="obj obj-note">
-        <rect class="note-fill" x="740" y="144" width="50" height="50" rx="2" transform="rotate(7 765 169)"/>
-        <path d="M750 162 H778 M750 172 H772 M750 182 H764" transform="rotate(7 765 169)"/>
-      </g>
-    </svg>
-    <canvas class="desk-portrait" id="deskArt" aria-hidden="true"></canvas>
-
-    <div class="desk-hs" role="group" aria-label="Things on my desk">
-      <button type="button" class="hs hs-frame" id="hsFrame" aria-haspopup="dialog" aria-label="Open the painting: a quote about why access matters"><span class="lbl">Why access matters</span></button>
-      <button type="button" class="hs hs-plant" id="hsPlant"><span class="lbl">Call the butterfly</span></button>
-      <button type="button" class="hs hs-monitor" id="hsMonitor" aria-haspopup="dialog" aria-label="Open my computer"><span class="lbl">Open my computer</span></button>
-      <button type="button" class="hs hs-keys" id="hsKeys" aria-expanded="false" aria-controls="deskKeys" aria-label="Try it without a mouse: the keyboard navigation demo"><span class="lbl">Try it without a mouse</span></button>
-      <a class="hs hs-laptop" data-sheet aria-haspopup="dialog" href="#work"><span class="lbl">Things I've built</span></a>
-      <a class="hs hs-board" data-sheet aria-haspopup="dialog" href="#research"><span class="lbl">What I research</span></a>
-      <button type="button" class="hs hs-phones" id="hsPhones" aria-label="Hear my research: play the audio-cue demo, where code nesting becomes sound"><span class="lbl">Hear my research</span></button>
-      <a class="hs hs-papers" data-sheet aria-haspopup="dialog" href="#publications"><span class="lbl">Papers</span></a>
-      <a class="hs hs-mug" data-sheet aria-haspopup="dialog" href="#about"><span class="lbl">About me</span></a>
-      <button type="button" class="hs hs-note" id="hsNote"><span class="lbl">Leave me a note</span></button>
-      <button type="button" class="hs hs-drawer" id="hsDrawer" aria-expanded="false" aria-controls="deskCard"><span class="lbl">My card</span></button>
-      <button type="button" class="hs hs-lamp" id="hsLamp" aria-pressed="false"><span class="lbl">Lights on</span></button>
-      <button type="button" class="hs hs-clock" id="hsClock" aria-label="Wall clock: what time is it for you?"><span class="lbl">What time is it?</span></button>
-      <button type="button" class="hs hs-window" id="hsWindow" aria-haspopup="dialog" aria-label="Look out of my window"><span class="lbl">Look outside</span></button>
-      <button type="button" class="hs hs-lights" id="hsLights" aria-pressed="true" aria-label="Fairy lights"><span class="lbl">Fairy lights off</span></button>
-      <a class="hs hs-books" data-sheet aria-haspopup="dialog" href="#teaching"><span class="lbl">What I teach</span></a>
-      <button type="button" class="hs hs-bot" id="hsBot" data-open-assistant aria-label="Ask my assistant, the little robot on my desk"><span class="lbl">Ask my assistant</span></button>
-    </div>
-    <p class="sr-only" id="clockSay" aria-live="polite"></p>
-    <button type="button" class="desk-reset" id="deskReset" hidden>Tidy the desk</button>
-  </div>
-
-  <div class="desk-audio desk-panel" id="deskAudio" role="region" aria-label="Audio-cue demo" hidden>
-    <button type="button" class="panel-x" data-close="deskAudio" aria-label="Close the audio demo">&times;</button>
-    <p class="da-title">Each nesting level has its own pitch. Listen to the code go deeper and come back out.</p>
-    <ol class="da-lines" id="daLines"></ol>
-    <p class="da-end" id="daEnd" hidden>That is how a blind programmer can hear the shape of their code. <a href="#work">See the project</a></p>
-  </div>
-  <div class="desk-keys desk-panel" id="deskKeys" role="region" aria-labelledby="dkTitle" hidden>
-    <button type="button" class="panel-x" data-close="deskKeys" aria-label="Close the keyboard demo">&times;</button>
-    <p class="da-title" id="dkTitle">Move through this program with your keyboard. Up and Down step through blocks, Right goes inside, Left comes back out.</p>
-    <div class="dk-tree" id="dkTree" tabindex="0" role="application" aria-roledescription="block program" aria-describedby="dkTitle"></div>
-    <p class="dk-say" id="dkSay" aria-live="polite"></p>
-    <label class="dk-speak"><input type="checkbox" id="dkSpeak"> Speak it aloud</label>
-    <p class="da-end">This is the idea behind my first paper: blocks you can reach and understand without a mouse or a screen. <a href="#publications">Read the paper</a></p>
-  </div>
-  <div class="desk-card desk-panel" id="deskCard" role="region" aria-label="Business card" hidden>
-    <button type="button" class="panel-x" data-close="deskCard" aria-label="Close the card">&times;</button>
-    <p class="card-name">Vamsi Krishna Kosuri</p>
-    <p class="card-role">PhD candidate, AI and human-computer interaction<br>University of North Texas, Texas</p>
-    <div class="card-links">
-      <button type="button" class="card-copy" id="cardCopy">kosurivamsi5@gmail.com</button>
-      <a href="https://www.linkedin.com/in/vamsikrishnakosuri/">LinkedIn</a>
-      <a href="https://github.com/vamsikrishnakosuri">GitHub</a>
-    </div>
-    <p class="card-status" id="cardStatus" role="status"></p>
-  </div>
-  <p class="desk-hint"><span class="hint-wide">Everything on the desk opens something. Tab and Enter work too.</span><span class="hint-3d">Everything on the desk opens something, and you can drag it around. Tab and Enter work too.</span><span class="hint-floor">Right-click something on the floor to put it back on the desk, or use Tidy the desk.</span><span class="hint-narrow">Tap anything on the desk.</span></p>
-
-</section>
-
-<section id="research">
-  <div class="wrap">
-    <div class="sec-head">
-      <h2 tabindex="0">Three threads, <em>one question.</em></h2>
-      <p>How do we make computing usable for people it usually leaves out? I work on that question from three sides.</p>
-    </div>
-    <div class="threads">
-      <div><h3>Blind &amp; low-vision access</h3><p>Making block-based programming environments like Google Blockly work with keyboards, screen readers, and audio cues, so visual programming isn't only for sighted students.</p></div>
-      <div><h3>Cognitive accessibility</h3><p>Studying how neurodivergent learners experience block-based programming, and building adaptive tools that fit the way they think and focus, rather than the other way round.</p></div>
-      <div><h3>AI and human-computer interaction</h3><p>The method behind both: co-design, surveys, usability studies and qualitative analysis, plus AI that adapts to the person, so what gets built is grounded in how people really work.</p></div>
-    </div>
+<section class="ch" id="vamsi" data-key="face">
+  <h1 class="word"><span>VAMSI</span></h1>
+  <div class="copy">
+    <p class="lead">I design AI and programming tools for the people software usually leaves out.</p>
+    <p>PhD candidate in AI and human-computer interaction, University of North Texas.</p>
   </div>
 </section>
 
-<section id="work">
-  <div class="wrap">
-    <div class="sec-head">
-      <h2 tabindex="0">Selected <em>work.</em></h2>
-      <p>Research tools and products I've built, studied, or shipped.</p>
-    </div>
-    <ul class="work">
-      <li>
-        <div class="year">2025–now</div>
-        <div>
-          <h3>An <em>adaptive</em> block-based programming tool for neurodivergent learners</h3>
-          <p>The core of my dissertation: a block-based editor that changes how it supports you based on how you work, designed with the people it is for. Not yet published, so the details stay off the page for now.</p>
-          <span class="tag">Adaptive UI</span><span class="tag">Co-design</span><span class="tag">JavaScript</span>
-          <div class="links" style="margin-top:12px"><a href="mailto:kosurivamsi5@gmail.com?subject=Your%20dissertation%20tool">Ask me about it</a></div>
-        </div>
-      </li>
-      <li>
-        <div class="year">2024–now</div>
-        <div>
-          <h3>Accessible <em>Blockly</em> for blind and low-vision programmers</h3>
-          <p>Research Assistant work in the DiscoverABILITY Lab: an extension-based accessibility framework for Google Blockly with keyboard navigation and an audio cue system whose sounds change with nesting depth. Funded by Google's Blockly Accessibility Fund.</p>
-          <span class="tag">Screen readers</span><span class="tag">Audio design</span><span class="tag">Blockly</span>
-          <div class="links" style="margin-top:12px"><a href="https://rubelhassan.github.io/eaf-blockly">Try the demo</a><a href="https://dl.acm.org/doi/pdf/10.1145/3786169.3788398">Read the paper (PDF)</a></div>
-        </div>
-      </li>
-      <li>
-        <div class="year">2026</div>
-        <div>
-          <h3>AI-AC, an <em>accessibility checker</em> for any website</h3>
-          <p>A published Chrome extension that scores a page per disability profile instead of one flat list. A local rules engine mapped to WCAG 2.2 runs free; an optional AI vision pass reads a screenshot the way a person sees it and catches text baked into images, meaning carried by colour alone, and mismatched alt text.</p>
-          <div class="links"><a href="https://chromewebstore.google.com/detail/kkfchmjomomkiggchkodggcniklniika">Chrome Web Store</a><a href="https://github.com/vamsikrishnakosuri/ai-ac">Source</a></div>
-        </div>
-      </li>
-      <li>
-        <div class="year">Personal</div>
-        <div>
-          <h3>Strangers Connect, <em>real-time</em> video chat</h3>
-          <p>A full-stack app that connects people worldwide: peer-to-peer WebRTC video, Socket.io signalling, end-to-end encrypted messaging, dark and light themes.</p>
-          <div class="links"><a href="https://strangers-connect.vercel.app">Live demo</a><a href="https://github.com/vamsikrishnakosuri/StrangersConnect">Source</a></div>
-        </div>
-      </li>
-    </ul>
+<section class="ch" id="build" data-key="hello">
+  <h2 class="word"><span>BUILD</span></h2>
+  <div class="copy right">
+    <p class="lead">Fourteen blocks. Every project is another way to put them together.</p>
+    <p>I study how blind, low-vision and neurodivergent people learn to program, then build the tools they ask for.</p>
+    <div class="acts"><button type="button" class="act" id="knock">Knock it over</button></div>
   </div>
 </section>
 
-<section id="publications">
-  <div class="wrap">
-    <div class="sec-head">
-      <h2 tabindex="0">Publications <em>&amp; papers.</em></h2>
-      <p>Peer-reviewed work and papers in the pipeline.</p>
-    </div>
-    <ul class="pubs">
-      <li>
-        <div class="title">An Extension-Based Accessibility Framework for Making Blockly Accessible to Blind and Low-Vision Users</div>
-        <div class="meta">Rubel Hassan Mollik, <strong>Vamsi Krishna Kosuri</strong>, Hans Djalali, Stephanie Ludi, Aboubakar Mountapmbeme · UISE '26, 1st International Workshop on User Interface and Experience for Software Engineering, Rio de Janeiro, April 2026 · ACM</div>
-        <div class="meta"><a href="https://dl.acm.org/doi/pdf/10.1145/3786169.3788398">PDF</a> &nbsp; <a href="https://doi.org/10.1145/3786169.3788398">DOI</a> &nbsp; <a href="https://arxiv.org/abs/2601.10688">arXiv</a> &nbsp; <a href="https://rubelhassan.github.io/eaf-blockly">Live demo</a></div>
-      </li>
-      <li>
-        <div class="title">Papers under review</div>
-        <div class="meta"><span class="status">Two further papers on accessible block-based programming are currently under review. Details available on request once they are public.</span></div>
-      </li>
-    </ul>
+<section class="ch" id="think" data-key="think">
+  <h2 class="word"><span>THINK</span></h2>
+  <div class="copy">
+    <p class="lead">AI that knows when to ask.</p>
+    <p>This tiny model sorts blocks: straight to the left, round to the right. When it isn't sure, it asks you.</p>
+    <div class="sure"><label for="sure">How sure must it be? <output id="sureOut" for="sure">80%</output></label><input type="range" id="sure" min="50" max="94" step="2" value="80" aria-valuetext="80 percent"></div>
+    <p class="say" id="sorted" role="status"></p>
+    <div class="acts" id="call" role="group" aria-label="Your decision" hidden><button type="button" class="act" data-call="0">Straight</button><button type="button" class="act" data-call="1">Round</button></div>
+    <div class="acts" id="startSort"><button type="button" class="act" id="sort">Let it sort</button></div>
   </div>
 </section>
 
-<section id="teaching">
-  <div class="wrap">
-    <div class="sec-head">
-      <h2 tabindex="0">Teaching <em>&amp; mentorship.</em></h2>
-      <p>University of North Texas, Department of Computer Science and Engineering.</p>
-    </div>
-    <div class="teach">
-      <ul>
-        <li><strong>Undergraduate research mentor, UR2PhD</strong><span>Guiding undergraduates through their first research projects in accessible computing.</span></li>
-        <li><strong>Teaching Assistant, Human-Computer Interaction</strong><span>Interaction design, evaluation, and usability.</span></li>
-        <li><strong>Teaching Assistant, Assembly Language</strong><span>Low-level programming, architecture, and debugging.</span></li>
-        <li><strong>Teaching Assistant, Cyber Security</strong><span>Security fundamentals and threat models.</span></li>
-        <li><strong>Teaching Assistant, Secure E-Commerce</strong><span>Trust, transactions, and safe web systems.</span></li>
-      </ul>
-      <blockquote>I care most about the moment something finally clicks for a learner who was told the subject <em>wasn't for them.</em></blockquote>
-    </div>
+<section class="ch" id="listen" data-key="listen">
+  <h2 class="word"><span>LISTEN</span></h2>
+  <div class="copy">
+    <p class="lead">Hear how deep the code goes.</p>
+    <p>Most people see nesting as indentation. Our audio cues give every level its own pitch, so a blind programmer can hear the shape of a program.</p>
+    <div class="acts"><button type="button" class="act" id="play">Play this program</button><a href="https://rubelhassan.github.io/eaf-blockly">Try Accessible Blockly</a></div>
+    <p class="say" id="heard" role="status"></p>
   </div>
 </section>
 
-<section id="about">
-  <div class="wrap about"><h2 class="sr-only" tabindex="0">About Vamsi</h2>
-    <div class="photo-wrap">
-      <button class="photo-btn" id="photoBtn" type="button" aria-describedby="photoHint">
-        <img class="portrait" src="profile.jpg" alt="Vamsi Krishna Kosuri" width="320" height="400">
-        <span class="scan" aria-hidden="true"></span>
-      </button>
-      <span class="photo-hint" id="photoHint">Tap the photo</span>
-      <div class="vplayer" id="vplayer" hidden>
-        <video id="vvid" playsinline preload="none" controls crossorigin="anonymous"></video>
-        <div class="vbar">
-          <span class="vlabel" id="vlabel">AI-generated likeness &middot; script by Vamsi</span>
-          <button type="button" class="vclose" id="vclose" aria-label="Close video">&times;</button>
-        </div>
-        <details class="vscript" id="vscript"><summary>Transcript</summary><p id="vtext"></p></details>
-      </div>
-      <div class="fx" id="photoFx" aria-hidden="true"></div>
-    </div>
-    <div class="text">
-      <p>I'm a fourth-year PhD candidate in Computer Science at the University of North Texas, advised by Dr. Stephanie Ludi in the DiscoverABILITY Lab. I expect to graduate in December 2027.</p>
-      <p>My research asks a stubborn question: the tools we build for programming and learning assume a certain kind of user, so what does it take to make them work for everyone else? That takes me from screen-reader semantics and audio interfaces to the lived experience of neurodivergent students, and to shipping real tools like AI-AC.</p>
-      <p>I move between research methods and engineering because good accessibility needs both: evidence about people, and software that actually runs. I'm from Visakhapatnam, India, and I speak Telugu and English.</p>
-      <div class="skills">
-        <div><h3>Accessibility</h3><p>WCAG 2.2, screen readers, keyboard navigation, audio interfaces, accessible PDF</p></div>
-        <div><h3>Research methods</h3><p>Co-design, surveys, usability testing, qualitative coding, experiment design, statistics</p></div>
-        <div><h3>Engineering</h3><p>JavaScript, Python, C#, HTML/CSS, Blockly, Chrome extensions, Unity3D</p></div>
-        <div><h3>Design</h3><p>Figma, Adobe XD, prototyping, interaction design</p></div>
-      </div>
-    </div>
+<section class="ch" id="press" data-key="press">
+  <h2 class="word"><span>PRESS</span></h2>
+  <div class="copy right">
+    <p class="lead">Every block, without a mouse.</p>
+    <p>Blockly was built for dragging. I helped make it work from the keyboard and with a screen reader. This program is live: try it.</p>
+    <p class="fine">DiscoverABILITY Lab. Funded by Google's Blockly Accessibility Fund.</p>
+  </div>
+  <div class="copy">
+    <ul class="tree" id="tree" role="tree" tabindex="0" aria-label="A small block program"></ul>
+    <p class="say" id="treeSay" role="status">Pick a line, or use the arrow keys.</p>
   </div>
 </section>
 
-<section id="contact" class="contact">
-  <div class="wrap">
-    <h2 tabindex="0">Let's build something <em>everyone can use.</em></h2>
-    <a class="email" href="mailto:kosurivamsi5@gmail.com">kosurivamsi5@gmail.com</a>
-    <div class="row">
-      <span>Texas, USA</span>
-      <a href="https://github.com/vamsikrishnakosuri">GitHub</a>
-      <a href="https://www.linkedin.com/in/vamsikrishnakosuri/">LinkedIn</a>
-      <button class="link-btn" id="noteCta" type="button">Leave me a note</button>
-      <!-- Add these once you send me the links:
-      <a href="https://scholar.google.com/...">Google Scholar</a>
-      <a href="https://www.linkedin.com/in/...">LinkedIn</a>
-      <a href="/cv.pdf">CV (PDF)</a> -->
+<section class="ch" id="focus" data-key="focus">
+  <h2 class="word"><span>FOCUS</span></h2>
+  <div class="copy">
+    <p class="lead">A tool that bends to the way you think.</p>
+    <p>My dissertation is on AI that adapts block-based programming to each neurodivergent learner, designed with the people it is for. Not yet published.</p>
+    <div class="acts"><button type="button" class="act" id="quiet" aria-pressed="false">Quiet the rest</button><a href="mailto:kosurivamsi5@gmail.com?subject=Your%20dissertation%20tool">Ask me about it</a></div>
+  </div>
+</section>
+
+<section class="ch" id="look" data-key="look">
+  <h2 class="word"><span>LOOK</span></h2>
+  <div class="copy right">
+    <p class="lead">Check a page through someone else's eyes.</p>
+    <p>AI-AC is my Chrome extension. It scores any website for each disability profile, and an optional AI vision pass looks at the page the way a person does.</p>
+    <div class="see" role="radiogroup" aria-label="See this page as">
+      <label><input type="radio" name="see" value="typical" checked><span>Typical</span></label><label><input type="radio" name="see" value="colour"><span>Colour-blind</span></label><label><input type="radio" name="see" value="low"><span>Low vision</span></label>
     </div>
+    <div class="acts"><a href="https://chromewebstore.google.com/detail/kkfchmjomomkiggchkodggcniklniika">Add AI-AC to Chrome</a><a href="https://github.com/vamsikrishnakosuri/ai-ac">Source code</a></div>
+  </div>
+</section>
+
+<section class="ch" id="meet" data-key="meet">
+  <h2 class="word"><span>MEET</span></h2>
+  <div class="copy">
+    <p class="lead">Two strangers, one call.</p>
+    <p>Strangers Connect pairs people around the world for live video, with end-to-end encrypted messages.</p>
+    <div class="acts"><a href="https://strangers-connect.vercel.app">Open Strangers Connect</a><a href="https://github.com/vamsikrishnakosuri/StrangersConnect">Source code</a></div>
+  </div>
+</section>
+
+<section class="ch" id="read" data-key="read">
+  <h2 class="word"><span>READ</span></h2>
+  <div class="copy right">
+    <p class="lead">An Extension-Based Accessibility Framework for Making Blockly Accessible to Blind and Low-Vision Users</p>
+    <p>Mollik, <strong>Kosuri</strong>, Djalali, Ludi, Mountapmbeme. UISE '26, ACM.</p>
+    <div class="acts"><a href="https://dl.acm.org/doi/pdf/10.1145/3786169.3788398">Paper (PDF)</a><a href="https://doi.org/10.1145/3786169.3788398">DOI</a><a href="https://arxiv.org/abs/2601.10688">arXiv</a></div>
+    <p class="fine">Two more papers on accessible block-based programming are under review.</p>
+  </div>
+</section>
+
+<section class="ch" id="teach" data-key="teach">
+  <h2 class="word"><span>TEACH</span></h2>
+  <div class="copy">
+    <p class="lead">I like the moment it clicks for someone who was told it wasn't for them.</p>
+    <p>I mentor undergraduates through their first research projects with UR2PhD, and have been a teaching assistant for Human-Computer Interaction, Assembly Language, Cyber Security and Secure E-Commerce.</p>
+  </div>
+</section>
+
+<section class="ch" id="me" data-key="vamsi">
+  <h2 class="word"><span>ME</span></h2>
+  <img class="photo" src="./blocks/portrait.jpg" width="580" height="580" alt="Vamsi smiling, in a dark blazer and white shirt.">
+  <div class="copy right">
+    <p class="lead">From Visakhapatnam, India. Now in Texas.</p>
+    <p>Fourth-year PhD candidate with Dr. Stephanie Ludi in the DiscoverABILITY Lab. I speak Telugu and English.</p>
+    <fieldset class="see" id="skills"><legend class="hush">My skills, on the blocks around the photo</legend>
+      <label><input type="radio" name="skill" value="research" checked><span>Research</span></label><label><input type="radio" name="skill" value="design"><span>Design</span></label><label><input type="radio" name="skill" value="build"><span>Build</span></label><label><input type="radio" name="skill" value="include"><span>Include</span></label>
+    </fieldset>
+    <p class="say" id="skillSay" role="status"></p>
+    <ul class="skills" id="skillList"></ul>
+  </div>
+</section>
+
+<section class="ch" id="write" data-key="write">
+  <h2 class="word"><span>WRITE</span></h2>
+  <div class="copy">
+    <p class="lead">Tell me who your software is leaving out.</p>
+    <p>I'm looking for summer 2027 internships in AI, HCI, product design, UX research and accessibility, and for research collaborators.</p>
+    <div class="acts"><a class="mail" href="mailto:kosurivamsi5@gmail.com">kosurivamsi5@gmail.com</a></div>
+    <div class="acts"><a href="https://www.linkedin.com/in/vamsikrishnakosuri/">LinkedIn</a><a href="https://github.com/vamsikrishnakosuri">GitHub</a></div>
   </div>
 </section>
 </main>
 
-<div class="endflora" aria-hidden="true">
-  <svg viewBox="0 0 320 80">
-    <g fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round">
-      <path d="M20 66h280"/>
-      <path d="M160 66c0-14 5-24 14-30-3 15-6 24-14 30zM160 66c0-14-5-24-14-30 3 15 6 24 14 30z"/>
-      <path d="M128 66c0-9-4-16-10-20 1 11 4 17 10 20zM192 66c0-9 4-16 10-20-1 11-4 17-10 20z"/>
-      <path d="M110 66c0-6-3-11-8-13 1 8 3 11 8 13zM210 66c0-6 3-11 8-13-1 8-3 11-8 13z"/>
-    </g>
-    <g class="blooms" fill="currentColor">
-      <circle class="b1" cx="160" cy="30" r="5.4"/><circle cx="152" cy="36" r="3"/><circle cx="168" cy="36" r="3"/>
-      <circle cx="132" cy="42" r="3.4"/><circle cx="188" cy="42" r="3.4"/>
-      <circle cx="112" cy="50" r="2.4"/><circle cx="208" cy="50" r="2.4"/>
-    </g>
-  </svg>
-</div>
-<footer><div class="wrap"><span>© 2026 Vamsi Krishna Kosuri</span><span>Seeking summer 2027 internships in product design, AI, HCI, and accessibility.</span></div></footer>
+<nav class="rail" id="rail" aria-label="Chapters"></nav>
+<div id="tags" aria-hidden="true"></div>
 
-<!-- assistant -->
-<div class="orb-hint" id="orbHint">Ask me anything about Vamsi</div>
-<button class="orb-btn" id="orbBtn" type="button" aria-label="Open Vamsi's assistant" aria-expanded="false" aria-controls="panel"><canvas id="orbCanvas" width="148" height="148"></canvas></button>
-<div class="panel" id="panel" role="dialog" aria-label="Vamsi's assistant" data-open="false">
-  <div class="panel-head">
-    <canvas id="orbCanvasSmall" width="76" height="76" aria-hidden="true"></canvas>
-    <div class="t"><strong>Vamsi's assistant</strong><small>Answers questions about Vamsi's work only</small></div>
-    <button type="button" id="closePanel" aria-label="Close assistant">×</button>
-  </div>
-  <div class="msgs" id="msgs" aria-live="polite">
-    <div class="msg ai">Hi, I'm Vamsi's assistant. Ask me about his research, tools, teaching, or what he's looking for next. I only answer questions about Vamsi.</div>
-  </div>
-  <div class="chips" id="chips">
-    <button type="button" data-q="Summarize Vamsi's research in two sentences.">Summarize his research</button>
-    <button type="button" data-q="What tools has Vamsi built?">Tools he built</button>
-    <button type="button" data-q="Why should I hire Vamsi for an accessibility role?">Why hire him?</button>
-  </div>
-  <div class="typing" id="typing" hidden>Thinking…</div>
-  <form class="compose" id="compose">
-    <input id="q" type="text" placeholder="Ask about Vamsi…" autocomplete="off" aria-label="Your question" maxlength="400">
-    <button type="submit" id="send">Send</button>
-  </form>
-</div>
-
-<button class="lamp" id="lamp" type="button" aria-label="Switch to light mode" aria-pressed="false">
-  <svg viewBox="0 0 64 210" aria-hidden="true">
-    <g class="swing">
-      <path d="M30 0v112" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" opacity=".85"/>
-      <path d="M25 112h10v4h-10z" fill="currentColor" opacity=".9"/>
-      <path d="M24.5 116h11v9a2 2 0 0 1-2 2h-7a2 2 0 0 1-2-2z" fill="none" stroke="currentColor" stroke-width="1.2"/>
-      <path d="M24.5 119.5h11M24.5 123h11" stroke="currentColor" stroke-width=".9" opacity=".6"/>
-      <path class="bulb" d="M26.5 127h7v4.5c0 1.8 1.4 3 3.2 4.5A14.5 14.5 0 1 1 23.3 136c1.8-1.5 3.2-2.7 3.2-4.5z"/>
-      <path class="fil" d="M27.5 139v-6.5M32.5 139v-6.5M27.5 139c.6 3 1.2 4.6 2.5 4.6s1.9-1.6 2.5-4.6" fill="none"/>
-      <g class="rays" stroke="currentColor" stroke-width="1.2" stroke-linecap="round">
-        <path d="M30 172v7M12 150h-7M48 150h7M17 163l-5 5M43 163l5 5M17 137l-5-5M43 137l5-5"/>
-      </g>
-      <rect class="hit" x="8" y="108" width="44" height="90" fill="transparent"/>
-      <g class="cord">
-        <path d="M36 121c2.5 0 3.5 1.2 3.5 3.5V186" stroke="currentColor" stroke-width="1.3" stroke-dasharray="0.1 3" stroke-linecap="round" opacity=".85"/>
-        <circle cx="39.5" cy="189" r="2.8" fill="currentColor" opacity=".9"/>
-      </g>
-    </g>
-  </svg>
-</button>
-<div class="lamp-hint" aria-hidden="true">pull</div>
-
-<div class="reader" id="reader" role="region" aria-label="Read aloud controls" data-open="false">
-  <div class="reader-help" id="readerHelp">Shortcuts: Alt+P play/pause · Alt+N next · Alt+B back · Esc stop</div>
-  <div class="where" aria-live="polite"><strong id="rdTitle">Ready</strong> <span id="rdPos"></span></div>
-  <button type="button" id="rdPrev" aria-label="Previous section"><svg viewBox="0 0 16 16"><path d="M11 2 4 8l7 6z"/></svg></button>
-  <button type="button" id="rdPlay" aria-label="Pause"><svg viewBox="0 0 16 16" id="rdPlayIcon"><path d="M4 2h3v12H4zM9 2h3v12H9z"/></svg></button>
-  <button type="button" id="rdNext" aria-label="Next section"><svg viewBox="0 0 16 16"><path d="M5 2l7 6-7 6z"/></svg></button>
-  <button type="button" id="rdStop" aria-label="Stop reading">✕</button>
-</div>
-
-<script type="module" src="./site.js"></script>
-<div class="bfly" id="bfly" aria-hidden="true">
-  <svg viewBox="0 0 120 96">
-    <defs>
-      <radialGradient id="bfOr" cx="78%" cy="62%" r="85%"><stop offset="0" style="stop-color:color-mix(in srgb,var(--mint) 45%,#fff)"/><stop offset=".55" style="stop-color:var(--mint)"/><stop offset="1" style="stop-color:color-mix(in srgb,var(--mint) 60%,#0F2622)"/></radialGradient>
-      <g id="bfWing">
-        <path d="M58 40C47 22 24 6 9 11 2 14 3 24 9 32c7 10 27 15 49 13z" fill="#13302A"/>
-        <path d="M58 40C47 22 24 6 9 11 2 14 3 24 9 32c7 10 27 15 49 13z" fill="url(#bfOr)" transform="translate(58 42) scale(.85) translate(-58 -42)"/>
-        <path d="M58 48c-17-1-36 5-38 19-2 13 9 22 20 18 11-4 16-19 19-32z" fill="#13302A"/>
-        <path d="M58 48c-17-1-36 5-38 19-2 13 9 22 20 18 11-4 16-19 19-32z" fill="url(#bfOr)" transform="translate(58 50) scale(.84) translate(-58 -50)"/>
-        <path d="M57 42C44 30 28 18 14 15M57 43C42 36 26 30 13 28M57 44c-13-3-25-5-35-6M50 37 36 41M57 50C45 54 33 60 26 68M58 51c-9 8-17 18-23 29M58 52c-4 10-8 20-12 30" stroke="#13302A" stroke-width="1.4" fill="none" stroke-linecap="round"/>
-        <g fill="#F3EEE3"><circle cx="11" cy="16" r="1.5"/><circle cx="7" cy="22" r="1.3"/><circle cx="8.5" cy="28" r="1.2"/><circle cx="16" cy="12" r="1.3"/><circle cx="22.5" cy="10" r="1.1"/><circle cx="14" cy="35" r="1.1"/><circle cx="21" cy="40" r="1"/><circle cx="22" cy="72" r="1.2"/><circle cx="25" cy="80" r="1.2"/><circle cx="31" cy="85" r="1.1"/><circle cx="38" cy="85.5" r="1"/><circle cx="21" cy="63" r="1.1"/></g>
-      </g>
-    </defs>
-    <g class="bw bw-l"><use href="#bfWing"/></g>
-    <g class="bw bw-r"><use href="#bfWing" transform="translate(120 0) scale(-1 1)"/></g>
-    <ellipse cx="60" cy="52" rx="2.8" ry="15" fill="#13302A"/>
-    <g fill="#F3EEE3"><circle cx="60" cy="43" r=".8"/><circle cx="60" cy="49" r=".7"/><circle cx="59.3" cy="55" r=".6"/></g>
-    <circle cx="60" cy="35" r="3.4" fill="#13302A"/>
-    <path d="M59 33C56 23 52 17 47 12M61 33c3-10 7-16 12-21" stroke="#13302A" stroke-width="1.2" fill="none" stroke-linecap="round"/>
-    <circle cx="47" cy="12" r="1.8" fill="#13302A"/><circle cx="73" cy="12" r="1.8" fill="#13302A"/>
-  </svg>
-</div>
-<div class="notes-layer" id="notesLayer"></div>
-<div class="notes-bar" id="notesBar" hidden>
-  <button type="button" id="notesToggle" class="nb-btn" aria-pressed="false"><span id="notesCount">0</span> notes</button>
-  <button type="button" id="notesAdd" class="nb-btn nb-add" aria-label="Add a new note">+ Note</button>
-</div>
-
-<template id="noteTpl">
-  <div class="note" role="group">
-    <div class="note-top">
-      <span class="grip" aria-hidden="true"></span>
-      <button type="button" class="note-rot" aria-label="Rotate note. Use left and right arrow keys." title="Rotate">
-        <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M13 8a5 5 0 1 1-1.6-3.7" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><path d="M13 2.4V5.4H10" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
-      </button>
-      <div class="note-cols" role="radiogroup" aria-label="Note colour">
-        <button type="button" class="col" data-col="sand" aria-label="Sand" role="radio" aria-checked="true"></button>
-        <button type="button" class="col" data-col="sage" aria-label="Sage" role="radio" aria-checked="false"></button>
-        <button type="button" class="col" data-col="blush" aria-label="Blush" role="radio" aria-checked="false"></button>
-        <button type="button" class="col" data-col="sky" aria-label="Sky" role="radio" aria-checked="false"></button>
-      </div>
-      <button type="button" class="note-x" aria-label="Delete this note">&times;</button>
-    </div>
-    <label class="sr-only">Your note</label>
-    <textarea class="note-text" rows="4" maxlength="1200" placeholder="Write a note for Vamsi&#8230;"></textarea>
-    <input class="note-mail" type="email" placeholder="Your email (optional)" autocomplete="email" maxlength="120">
-    <div class="note-foot">
-      <button type="button" class="note-send">Send</button>
-      <span class="note-status" role="status"></span>
-    </div>
-  </div>
-</template>
-
-<div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle" hidden>
-  <div class="sheet-box">
-    <header class="sheet-bar"><h2 class="sheet-title" id="sheetTitle"></h2><button type="button" class="sheet-x" id="sheetClose" aria-label="Close and go back to the desk">&times;</button></header>
-    <div class="sheet-body" id="sheetBody"></div>
-  </div>
-</div>
-<div class="art-dlg" id="artDlg" role="dialog" aria-modal="true" aria-labelledby="artQuote" hidden>
-  <canvas class="art-canvas" id="artCanvas" aria-hidden="true"></canvas>
-  <figure class="art-quote">
-    <blockquote id="artQuote">The power of the Web is in its universality. Access by everyone regardless of disability is an essential aspect.</blockquote>
-    <figcaption>Tim Berners-Lee, inventor of the World Wide Web, 1997</figcaption>
-  </figure>
-  <button type="button" class="art-x" id="artClose" aria-label="Close the painting">&times;</button>
-</div>
-<div class="view-dlg" id="viewDlg" role="dialog" aria-modal="true" aria-labelledby="viewTitle" aria-describedby="viewDesc" hidden>
-  <canvas class="view-canvas" id="viewCanvas" aria-hidden="true"></canvas>
-  <div class="view-cap">
-    <h2 class="view-title" id="viewTitle">Outside my window</h2>
-    <p class="view-desc" id="viewDesc"></p>
-    <div class="view-times" role="group" aria-label="Time of day"><button type="button" class="view-t" data-t="morning" aria-pressed="false">Morning</button><button type="button" class="view-t" data-t="day" aria-pressed="false">Day</button><button type="button" class="view-t" data-t="dusk" aria-pressed="false">Evening</button><button type="button" class="view-t" data-t="night" aria-pressed="false">Night</button></div>
-  </div>
-  <button type="button" class="art-x" id="viewClose" aria-label="Close the window view">&times;</button>
-</div>
-<div class="vos" id="vos" role="dialog" aria-modal="true" aria-labelledby="vosTitle" hidden>
-  <canvas class="vos-wall" id="vosWall" aria-hidden="true"></canvas>
-  <div class="vos-bar">
-    <span class="vos-logo" aria-hidden="true"></span>
-    <span class="vos-name" id="vosTitle">VamsiOS</span>
-    <span class="vos-front" id="vosFront" aria-hidden="true">Desktop</span>
-    <span class="vos-status" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M2.5 9a14 14 0 0 1 19 0M5.5 12.5a9.5 9.5 0 0 1 13 0M8.5 16a5 5 0 0 1 7 0"/><circle cx="12" cy="19" r="1" fill="currentColor"/></svg><svg viewBox="0 0 24 24"><rect x="2.5" y="7" width="17" height="10" rx="2.5"/><path d="M21.5 10.5v3"/><rect x="5" y="9.5" width="10" height="5" rx="1" fill="currentColor" stroke="none"/></svg></span>
-    <span class="vos-clock" id="vosClock"></span>
-    <button type="button" class="vos-x" id="vosClose" aria-label="Close my computer and go back to the desk">&times;</button>
-  </div>
-  <div class="vos-hi"><p class="vos-hi-big" aria-hidden="true">Hi, this is my computer.</p><p class="vos-tip">Apps are in the dock, files are on the right. Esc closes a window, then the computer.</p></div>
-  <ul class="vos-files" aria-label="Files">
-    <li><button type="button" class="vos-ic vos-file" data-open="hello"><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="7" y="11" width="34" height="26" rx="4"/><path d="M21 19 L29 24 L21 29 Z"/></svg><span class="vos-lbl">hello.mp4</span></button></li>
-    <li><button type="button" class="vos-ic vos-file" data-open="papers"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M6 14 V36 Q6 39 9 39 H39 Q42 39 42 36 V18 Q42 15 39 15 H23 L19 10 H9 Q6 10 6 13 Z"/></svg><span class="vos-lbl">Papers</span></button></li>
-    <li class="vos-resume" hidden><button type="button" class="vos-ic vos-file" data-open="resume"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M12 6 H29 L37 14 V42 H12 Z"/><path d="M29 6 V14 H37 M17 22 H32 M17 28 H32 M17 34 H26"/></svg><span class="vos-lbl">Resume.pdf</span></button></li>
-    <li><button type="button" class="vos-ic vos-file" data-open="notes"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M9 9 H39 V31 L31 39 H9 Z"/><path d="M31 39 V31 H39 M15 18 H33 M15 24 H29"/></svg><span class="vos-lbl">notes.txt</span></button></li>
-  </ul>
-  <nav class="vos-dock" aria-label="Apps"><ul>
-    <li><button type="button" class="vos-ic vos-app" data-embed="https://strangers-connect.vercel.app" data-name="Strangers Connect" aria-label="Strangers Connect: real-time video chat" style="--a1:#F6B65C;--a2:#E0703E"><span class="app-tile"><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="8" y="12" width="21" height="15" rx="4" class="f"/><path d="M13 27 L11.5 33 L18 27" class="f"/><rect x="19" y="20" width="21" height="14" rx="4"/><path d="M35 34 L36.5 39 L30 34"/></svg></span><span class="vos-lbl">Strangers Connect</span></button></li>
-    <li><button type="button" class="vos-ic vos-app" data-embed="https://rubelhassan.github.io/eaf-blockly/" data-name="Accessible Blockly" aria-label="Accessible Blockly: keyboard and audio-cue demo" style="--a1:#8FB7F2;--a2:#4F6FD6"><span class="app-tile"><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="9" y="10" width="20" height="9" rx="3" class="f"/><rect x="15" y="21" width="24" height="9" rx="3"/><rect x="9" y="32" width="16" height="7" rx="3" class="f"/></svg></span><span class="vos-lbl">Accessible Blockly</span></button></li>
-    <li><button type="button" class="vos-ic vos-app" data-open="aiac" data-app="aiac" style="--a1:#7FD9C0;--a2:#2A9478"><span class="app-tile"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M6 24 C12 14 36 14 42 24 C36 34 12 34 6 24 Z"/><circle cx="24" cy="24" r="6" class="f"/></svg></span><span class="vos-lbl">AI-AC</span></button></li>
-    <li><button type="button" class="vos-ic vos-app" data-open="blog" style="--a1:#F2A7B5;--a2:#C0566F"><span class="app-tile"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M13 7 H29 L37 15 V41 H13 Z" class="f"/><path d="M18 22 H32 M18 28 H32 M18 34 H26" stroke="#C0566F"/></svg></span><span class="vos-lbl">Blog</span></button></li>
-    <li><button type="button" class="vos-ic vos-app" data-open="write" style="--a1:#F3D27A;--a2:#C9932E"><span class="app-tile"><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="7" y="12" width="34" height="24" rx="4" class="f"/><path d="M8 14 L24 26 L40 14" stroke="#C9932E"/></svg></span><span class="vos-lbl">Write to me</span></button></li>
-    <li><button type="button" class="vos-ic vos-app" data-open="linkedin" data-app="linkedin" style="--a1:#5E9BE0;--a2:#24589E"><span class="app-tile"><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="8" y="13" width="32" height="24" rx="4"/><circle cx="18" cy="23" r="4" class="f"/><path d="M11.5 33 C12.5 28.5 23.5 28.5 24.5 33" class="f"/><path d="M28 21 H35 M28 26 H35 M28 31 H32"/></svg></span><span class="vos-lbl">LinkedIn</span></button></li>
-    <li><button type="button" class="vos-ic vos-app" data-open="github" data-app="github" style="--a1:#5B6470;--a2:#262B31"><span class="app-tile"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M18 15 L9 24 L18 33 M30 15 L39 24 L30 33 M27 12 L21 36"/></svg></span><span class="vos-lbl">GitHub</span></button></li>
-    <li><button type="button" class="vos-ic vos-app is-locked" data-open="soon" style="--a1:#B9A7E6;--a2:#6C5AA8" aria-label="Adaptive tool for neurodivergent learners: coming soon"><span class="app-tile"><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="9" y="11" width="18" height="8" rx="3" class="f"/><rect x="15" y="22" width="20" height="8" rx="3"/></svg><span class="app-lock"><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="15" y="22" width="18" height="15" rx="3" class="f"/><path d="M19 22 V17 a5 5 0 0 1 10 0 V22"/></svg></span></span><span class="vos-lbl">Adaptive tool</span></button></li>
-  </ul></nav>
-  
-  <section class="vos-win" id="win-hello" role="dialog" aria-modal="true" aria-labelledby="wt-hello" hidden>
-    <header class="win-bar"><h2 class="win-title" id="wt-hello">hello.mp4</h2><button type="button" class="win-x" aria-label="Close hello.mp4">&times;</button></header>
-    <div class="win-body"><video id="vosVid" playsinline controls preload="none" crossorigin="anonymous"></video>
-      <details class="win-script"><summary>Transcript</summary><p id="vosScript"></p></details>
-      <p class="win-note">AI-generated likeness, script by Vamsi.</p></div>
-  </section>
-  
-  <section class="vos-win vos-browser" id="win-web" role="dialog" aria-modal="true" aria-labelledby="wt-web" hidden>
-    <header class="win-bar"><h2 class="win-title" id="wt-web">Browser</h2><span class="web-url" id="webUrl"></span><a class="web-out" id="webOut" href="#" target="_blank" rel="noopener">Open in new tab</a><button type="button" class="win-x" aria-label="Close the browser window">&times;</button></header>
-    <div class="win-body web-body"><iframe id="webFrame" title="Project preview" loading="lazy" allow="camera; microphone; autoplay; clipboard-write" referrerpolicy="no-referrer"></iframe></div>
-  </section>
-  <section class="vos-win" id="win-linkedin" role="dialog" aria-modal="true" aria-labelledby="wt-linkedin" hidden>
-    <header class="win-bar"><h2 class="win-title" id="wt-linkedin">LinkedIn</h2><button type="button" class="win-x" aria-label="Close LinkedIn">&times;</button></header>
-    <div class="win-body"><div class="li-head"><div class="li-mono" aria-hidden="true">VK</div><div><h3 class="li-name">Vamsi Krishna Kosuri</h3><p class="li-line">PhD candidate in Computer Science, University of North Texas. AI and human-computer interaction, accessibility.</p><p class="li-loc">Denton, Texas</p></div></div>
-      <h4 class="li-h">Experience</h4>
-      <ul class="li-list">
-        <li><strong>Graduate Research Assistant</strong><span>DiscoverABILITY Lab, University of North Texas. Accessible block-based programming for blind, low-vision and neurodivergent learners.</span></li>
-        <li><strong>Undergraduate research mentor, UR2PHD</strong><span>Guiding undergraduates through their first research projects in accessible computing.</span></li>
-        <li><strong>Teaching Assistant</strong><span>Human-Computer Interaction, Assembly Language, Cyber Security, Secure E-Commerce.</span></li>
-      </ul>
-      <h4 class="li-h">Education</h4>
-      <ul class="li-list"><li><strong>PhD, Computer Science and Engineering</strong><span>University of North Texas. Advised by Dr. Stephanie Ludi.</span></li></ul>
-      <p class="win-links li-out"><a href="https://www.linkedin.com/in/vamsikrishnakosuri/" target="_blank" rel="noopener">Open my full profile on linkedin.com (new tab)</a></p></div>
-  </section>
-  <section class="vos-win" id="win-github" role="dialog" aria-modal="true" aria-labelledby="wt-github" hidden>
-    <header class="win-bar"><h2 class="win-title" id="wt-github">GitHub</h2><button type="button" class="win-x" aria-label="Close GitHub">&times;</button></header>
-    <div class="win-body"><div class="gh-status" id="ghStatus" role="status">Loading repositories from GitHub…</div>
-      <ul class="gh-list" id="ghList" aria-label="Public repositories"></ul>
-      <p class="win-links gh-profile"><a href="https://github.com/vamsikrishnakosuri" target="_blank" rel="noopener">Open my GitHub profile (new tab)</a></p></div>
-  </section>
-  <section class="vos-win" id="win-aiac" role="dialog" aria-modal="true" aria-labelledby="wt-aiac" hidden>
-    <header class="win-bar"><h2 class="win-title" id="wt-aiac">AI-AC</h2><button type="button" class="win-x" aria-label="Close AI-AC">&times;</button></header>
-    <div class="win-body"><h3 class="soon-h">AI-AC</h3><p>A Chrome extension that scores any web page for each disability profile instead of one flat list. A local rules engine mapped to WCAG 2.2 runs free; an optional AI vision pass reads a screenshot the way a person sees it, catching text baked into images, meaning carried by colour alone, and alt text that doesn't match.</p>
-      <p class="win-links"><a href="https://chromewebstore.google.com/detail/kkfchmjomomkiggchkodggcniklniika" target="_blank" rel="noopener">Install from the Chrome Web Store</a><a href="https://github.com/vamsikrishnakosuri/ai-ac" target="_blank" rel="noopener">Source code</a></p></div>
-  </section>
-  <section class="vos-win" id="win-soon" role="dialog" aria-modal="true" aria-labelledby="wt-soon" hidden>
-    <header class="win-bar"><h2 class="win-title" id="wt-soon">Adaptive tool</h2><button type="button" class="win-x" aria-label="Close Adaptive tool">&times;</button></header>
-    <div class="win-body"><h3 class="soon-h">Not out yet</h3><p>The core of my dissertation: a block-based programming tool that adapts its support to how each neurodivergent learner thinks and focuses. It isn't published yet, so it stays locked for now.</p><p class="win-links"><a href="mailto:kosurivamsi5@gmail.com?subject=Your%20dissertation%20tool">Ask me about it</a></p></div>
-  </section>
-  
-  <section class="vos-win" id="win-papers" role="dialog" aria-modal="true" aria-labelledby="wt-papers" hidden>
-    <header class="win-bar"><h2 class="win-title" id="wt-papers">Papers</h2><button type="button" class="win-x" aria-label="Close Papers">&times;</button></header>
-    <div class="win-body"><ul class="win-list">
-      <li><h3>An Extension-Based Accessibility Framework for Making Blockly Accessible to Blind and Low-Vision Users</h3><p>Mollik, <strong>Kosuri</strong>, Djalali, Ludi, Mountapmbeme. UISE '26, ACM.</p><p class="win-links"><a href="https://dl.acm.org/doi/pdf/10.1145/3786169.3788398">PDF</a><a href="https://doi.org/10.1145/3786169.3788398">DOI</a><a href="https://arxiv.org/abs/2601.10688">arXiv</a></p></li>
-      <li><h3>Papers under review</h3><p>Two more papers on accessible block-based programming. Details once they are public.</p></li>
-    </ul></div>
-  </section>
-  
-  <section class="vos-win" id="win-blog" role="dialog" aria-modal="true" aria-labelledby="wt-blog" hidden>
-    <header class="win-bar"><h2 class="win-title" id="wt-blog">Blog</h2><button type="button" class="win-x" aria-label="Close Blog">&times;</button></header>
-    <div class="win-body blog-body" id="blogBody"></div>
-  </section>
-
-  <section class="vos-win" id="win-write" role="dialog" aria-modal="true" aria-labelledby="wt-write" hidden>
-    <header class="win-bar"><h2 class="win-title" id="wt-write">Write to me</h2><button type="button" class="win-x" aria-label="Close Write to me">&times;</button></header>
-    <div class="win-body"><form class="write-form" id="writeForm" novalidate>
-      <p class="write-to">To: <strong>Vamsi Krishna Kosuri</strong>. A question, an idea, a collaboration, or just hello.</p>
-      <label for="writeText">Your message</label>
-      <textarea id="writeText" rows="7" maxlength="1200" required></textarea>
-      <label for="writeMail">Your email <span>(optional, so I can reply)</span></label>
-      <input id="writeMail" type="email" autocomplete="email" maxlength="120">
-      <div class="write-foot"><button type="submit" class="write-send">Send</button><p class="write-status" id="writeStatus" role="status"></p></div>
-    </form></div>
-  </section>
-
-  <section class="vos-win" id="win-resume" role="dialog" aria-modal="true" aria-labelledby="wt-resume" hidden>
-    <header class="win-bar"><h2 class="win-title" id="wt-resume">Resume.pdf</h2><button type="button" class="win-x" aria-label="Close Resume.pdf">&times;</button></header>
-    <div class="win-body"><p>My resume as a PDF.</p><p class="win-links"><a href="resume.pdf" target="_blank" rel="noopener">Open resume</a><a href="resume.pdf" download>Download</a></p></div>
-  </section>
-</div>
+<button type="button" class="orb" id="orb" aria-expanded="false" aria-controls="chat"><canvas width="68" height="68" aria-hidden="true"></canvas><span>Ask me anything</span></button>
+<section class="chat" id="chat" role="dialog" aria-labelledby="chatT" hidden>
+  <header><div><h2 id="chatT">Ask about my work</h2><p>AI answers for me, from facts about my work.</p></div><button type="button" id="chatX" aria-label="Close chat"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></header>
+  <div class="msgs" id="msgs" role="log" aria-live="polite" tabindex="0" aria-label="Conversation"></div>
+  <div class="asks" id="asks" role="group" aria-label="Questions to start with"></div>
+  <form id="ask"><label class="hush" for="q">Your question</label><input id="q" type="text" maxlength="300" autocomplete="off" placeholder="Type a question"><button type="submit" class="act">Ask</button></form>
+</section>
+<script type="module" src="./blocks/chat.js"></script>
+<script type="module" src="./blocks/main.js"></script>
 </body>
 </html>

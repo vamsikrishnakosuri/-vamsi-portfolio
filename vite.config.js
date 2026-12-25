@@ -1,3 +1,3 @@
 import { defineConfig } from 'vite'
-// two pages: the live site, and the blocks redesign at /blocks/
-export default defineConfig({ build: { outDir: 'dist', rollupOptions: { input: ['index.html', 'blocks/index.html'] } } })
+// index.html is the site; its parts live in blocks/. The earlier desk version is kept in old/ and is not published.
+export default defineConfig({ build: { outDir: 'dist' } })

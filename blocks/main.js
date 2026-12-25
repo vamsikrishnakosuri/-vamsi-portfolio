@@ -20,6 +20,8 @@ const SKILLS = {   // on = which block carries which skill; blocks of one group 
   build: { name: 'Build', say: 'I ship software that works: JavaScript, Python, C#, React and Chrome extensions.', on: { loop: 'Python', pill: 'C#', arch: 'JavaScript' } },
   include: { name: 'Include', say: 'I make sure it works for everyone: WCAG 2.2, screen readers, keyboard use and audio interfaces.', on: { orange: 'WCAG 2.2', butter: 'Screen readers', sun: 'Audio interfaces' } } };
 $('#skillList').innerHTML = Object.values(SKILLS).map(g => `<li><b>${g.name}.</b> ${g.say}</li>`).join('');
+// links to sections of the old site still land on the matching chapter
+const MOVED = { '#top': '#vamsi', '#research': '#think', '#work': '#build', '#publications': '#read', '#teaching': '#teach', '#about': '#me', '#contact': '#write' }; if (MOVED[location.hash]) location.replace(MOVED[location.hash]);
 let calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /* ---- flat figures: the menu, and the pictures of the plain page ---- */
