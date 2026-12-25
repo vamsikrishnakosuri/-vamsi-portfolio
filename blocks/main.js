@@ -21,7 +21,7 @@ const SKILLS = {   // on = which block carries which skill; blocks of one group 
   include: { name: 'Include', say: 'I make sure it works for everyone: WCAG 2.2, screen readers, keyboard use and audio interfaces.', on: { orange: 'WCAG 2.2', butter: 'Screen readers', sun: 'Audio interfaces' } } };
 $('#skillList').innerHTML = Object.values(SKILLS).map(g => `<li><b>${g.name}.</b> ${g.say}</li>`).join('');
 // links to sections of the old site still land on the matching chapter
-const MOVED = { '#top': '#vamsi', '#research': '#think', '#work': '#build', '#publications': '#read', '#teaching': '#teach', '#about': '#me', '#contact': '#write' }; if (MOVED[location.hash]) location.replace(MOVED[location.hash]);
+const MOVED = { '#top': '#vamsi', '#research': '#listen', '#think': '#build', '#work': '#build', '#publications': '#read', '#teaching': '#teach', '#about': '#me', '#contact': '#write' }; if (MOVED[location.hash]) location.replace(MOVED[location.hash]);
 let calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /* ---- flat figures: the menu, and the pictures of the plain page ---- */
@@ -29,7 +29,6 @@ const flat = (f, tag = '') => `<svg viewBox="-4.2 -4 8.4 8" aria-hidden="true" f
 const MENU = {   // plain, familiar signs: the strange things happen on the page, not in the menu
   face: ['Home', '<path d="M4 11.500 12 5l8 6.500M6 10v9h12v-9M10 19v-5h4v5"/>'],
   hello: ['Build', '<path d="M5 14h14v5H5zM8 9h8v5H8zM11 4h5v5h-5z"/>'],
-  think: ['Think', '<path d="M9 17c0-2.500-3-3.500-3-7.500a6 6 0 0 1 12 0c0 4-3 5-3 7.500zM10 20.500h4"/>'],
   listen: ['Listen', '<path d="M4 16v-4a8 8 0 0 1 16 0v4M4 14h3.500v6H6a2 2 0 0 1-2-2zM20 14h-3.500v6H18a2 2 0 0 0 2-2z"/>'],
   press: ['Press', '<path d="M6 4h12a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zM8 12h8M13 9l3 3-3 3"/>'],
   focus: ['Focus', '<circle class="o" cx="12" cy="12" r="8.500"/><circle class="o" cx="12" cy="12" r="4.500"/><circle cx="12" cy="12" r="1.200"/>'],
@@ -39,7 +38,8 @@ const MENU = {   // plain, familiar signs: the strange things happen on the page
   teach: ['Teach', '<path d="M2 9.500 12 5l10 4.500L12 14zM6.500 12v4.500c3 2.500 8 2.500 11 0V12M22 9.500V15"/>'],
   vamsi: ['About', '<circle class="o" cx="12" cy="8" r="4"/><path d="M4.500 20.500c0-4.500 3.300-7 7.500-7s7.500 2.500 7.500 7"/>'],
   write: ['Write', '<path d="M3 6h18v13H3zM3.500 6.500 12 13l8.500-6.500"/>'] };
-$('#rail').innerHTML = chapters.map((c, i) => { const [n, d] = MENU[scenes[i].key]; return `<a href="#${c.id}"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">${d}</svg><b>${n}</b></a>`; }).join('');
+const GROUPS = { listen: 'Research', press: 'Research', focus: 'Research', read: 'Research', look: 'Projects', meet: 'Projects' }, group = i => GROUPS[scenes[i]?.key];   // neighbours of one kind share a tinted box in the menu
+$('#rail').innerHTML = chapters.map((c, i) => { const [n, d] = MENU[scenes[i].key], g = group(i), first = g && g !== group(i - 1), last = g && g !== group(i + 1); return `${first ? `<div class="set" role="group" aria-label="${g}"><i aria-hidden="true">${g}</i>` : ''}<a href="#${c.id}"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">${d}</svg><b>${n}</b></a>${last ? '</div>' : ''}`; }).join('');
 chapters.forEach((c, i) => { if (i && !scenes[i].ring) $('.word', c).insertAdjacentHTML('afterend', `<div class="glyph">${flat(scenes[i])}</div>`); });
 const railLinks = $$('#rail a');
 
@@ -87,7 +87,7 @@ async function start() {
     const g = new THREE.ExtrudeGeometry(s, { depth: .5, bevelEnabled: true, bevelThickness: .07, bevelSize: .055, bevelOffset: -.055, bevelSegments: 5, curveSegments: 40 }); g.translate(0, 0, -.25);
     const m = new THREE.Mesh(g, new THREE.MeshPhysicalMaterial({ color: p.color, roughness: .46, clearcoat: .35, clearcoatRoughness: .35 })); m.castShadow = m.receiveShadow = true; world.add(m);
     const color = new THREE.Color(p.color);
-    return { id: p.id, k, m, color, show: color.clone(), off: new THREE.Vector3(), vel: new THREE.Vector3(), goal: new THREE.Vector3(), turn: 0, rot: new THREE.Vector3(), rv: new THREE.Vector3(), lift: 0, want: 0, dim: 0, wantDim: 0, order: ((k * 5) % 14) / 13 }; });
+    return { id: p.id, k, m, color, show: color.clone(), off: new THREE.Vector3(), vel: new THREE.Vector3(), rot: new THREE.Vector3(), rv: new THREE.Vector3(), lift: 0, want: 0, dim: 0, wantDim: 0, order: ((k * 5) % 14) / 13 }; });
   const by = Object.fromEntries(pieces.map(p => [p.id, p]));
 
   /* every figure is a different size: scale and centre each one so it fills the same space */
@@ -141,21 +141,7 @@ async function start() {
   addEventListener('pointerup', () => { if (drag) { drag.p.rv.set(0, 0, (Math.random() - .5) * 9); drag = null; } });
 
   /* ---- chapter toys ---- */
-  function leave() { pieces.forEach(p => { p.want = 0; p.wantDim = 0; }); unsort(); clearTimers(); press($('#quiet'), false); $('#quiet').textContent = 'Quiet the rest'; see('typical'); const r = $('input[value=typical]'); if (r) r.checked = true; if (here === ME) skill(shown, true); }
-  /* think: a one-number model. It measures how much of each outline curves, turns that into a confidence, and leaves the rest to you */
-  const seen = Object.fromEntries(pieces.map((p, k) => { const s = outline(PIECES[k]).getPoints(40), n = s.length; let all = 0, curved = 0;
-    s.forEach((b, i) => { const a = s[(i + n - 1) % n], c = s[(i + 1) % n], l1 = b.distanceTo(a), l2 = c.distanceTo(b); if (l1 < 1e-6 || l2 < 1e-6) return; let t = Math.abs(Math.atan2(c.y - b.y, c.x - b.x) - Math.atan2(b.y - a.y, b.x - a.x)); if (t > Math.PI) t = Math.PI * 2 - t; all += l2; if (t > .005 && t < .35 && l1 < .25 && l2 < .25 && t / l2 < 5) curved += l2; });
-    const round = 1 / (1 + Math.exp(-9 * (curved / all - .5))); p.m.geometry.computeBoundingBox(); const b = p.m.geometry.boundingBox; return [p.id, { round, sure: Math.max(round, 1 - round), w: b.max.x - b.min.x, h: b.max.y - b.min.y, cx: (b.max.x + b.min.x) / 2, cy: (b.max.y + b.min.y) / 2 }]; }));
-  const THINK = scenes.findIndex(s => s.key === 'think'), mine = {}; let sorting = false;
-  function shelf(list, x, w) { const rows = []; list.sort((a, b) => seen[b.id].h - seen[a.id].h).forEach(p => { const s = seen[p.id]; let row = rows.find(r => r.w + s.w <= w); if (!row) rows.push(row = { w: 0, h: s.h, items: [] }); row.items.push([p, row.w + s.w / 2]); row.w += s.w + .16; });
-    let y = rows.reduce((a, r) => a + r.h + .2, -.2) / 2 - .1; rows.forEach(r => { r.items.forEach(([p, at]) => { const s = seen[p.id], a = scenes[THINK].at[p.id]; let turn = -a[2]; while (turn < -180) turn += 360; while (turn > 180) turn -= 360; p.turn = turn * Math.PI / 180; p.goal.set(x + at - (r.w - .16) / 2 - s.cx - a[0], y - r.h / 2 - s.cy - a[1], .1 - a[3] * .62); }); y -= r.h + .2; }); }
-  function sort() { const need = $('#sure').value / 100, left = [], right = [], ask = []; sorting = true; pieces.forEach(p => { p.want = 0; const s = seen[p.id]; (p.id in mine ? (mine[p.id] ? right : left) : s.sure < need ? ask : s.round > .5 ? right : left).push(p); });
-    const done = 14 - ask.length - Object.keys(mine).length, yours = Object.keys(mine).length; shelf(left, -2.95, 3.2); shelf(right, 2.95, 3.2); shelf(ask, 0, 2.5); const next = ask[0]; if (next) next.want = .8;
-    $('#startSort').hidden = true; $('#call').hidden = !next; $('#sorted').textContent = `AI sorted ${done}${yours ? `, you ${yours}` : ''}. ` + (next ? `Not sure about ${ask.length}. Is the raised one round?` : yours ? 'Done, together.' : 'It never asked. Was it right?'); }
-  function unsort() { sorting = false; Object.keys(mine).forEach(k => delete mine[k]); pieces.forEach(p => { p.goal.set(0, 0, 0); p.turn = 0; }); $('#startSort').hidden = false; $('#call').hidden = true; $('#sorted').textContent = ''; }
-  $('#sort').onclick = () => { sort(); tone(2); const b = $('#call button'); if (!$('#call').hidden) b.focus({ preventScroll: true }); else $('#sure').focus({ preventScroll: true }); };
-  $('#sure').addEventListener('input', e => { const v = e.target.value; $('#sureOut').textContent = v + '%'; e.target.setAttribute('aria-valuetext', v + ' percent'); Object.keys(mine).forEach(k => delete mine[k]); sort(); });
-  $$('[data-call]').forEach(b => { b.onclick = () => { const p = pieces.find(x => x.want > .5); if (!p) return; mine[p.id] = +b.dataset.call; tone(b.dataset.call === '1' ? 5 : 1); sort(); if ($('#call').hidden) $('#sure').focus({ preventScroll: true }); }; });
+  function leave() { pieces.forEach(p => { p.want = 0; p.wantDim = 0; }); clearTimers(); press($('#quiet'), false); $('#quiet').textContent = 'Quiet the rest'; see('typical'); const r = $('input[value=typical]'); if (r) r.checked = true; if (here === ME) skill(shown, true); }
   /* me: every block around the photo is one skill. Choosing a group brings its three forward and names them */
   const tags = $('#tags'), TAG = {}; Object.values(SKILLS).forEach(g => Object.entries(g.on).forEach(([id, name]) => { const b = document.createElement('b'); b.textContent = name; tags.append(b); TAG[id] = { el: b, x: 0 }; }));
   let shown = 'research'; function skill(name, quiet) { shown = name; const g = SKILLS[name]; pieces.forEach(p => { const id = p.id === 'dotA' ? 'moon' : p.id === 'dotB' ? 'flower' : p.id, on = id in g.on; p.want = on ? .55 : 0; p.wantDim = on ? 0 : .42; }); $('#skillSay').textContent = g.say; if (!quiet) tone(Object.keys(SKILLS).indexOf(name)); }
@@ -200,7 +186,7 @@ async function start() {
     const near2 = clamp(1 - Math.abs(T - ME) / .6, 0, 1), pop = smooth(near2); disc.visible = pop > .002; disc.position.set(ring.x, ring.y, -.1); disc.scale.setScalar(Math.max(.001, R * pop)); if (!calm) { disc.rotation.y = lerp(disc.rotation.y, ptr.x * .3, k); disc.rotation.x = lerp(disc.rotation.x, -ptr.y * .18, k); }
     const at = scenes[Math.round(T)], over = drag ? drag.p : (T > .6 && !document.querySelector('.copy:hover') ? hit() : null); if (over !== hover) { hover = over; canvas.style.cursor = over ? 'grab' : ''; if (over) tone(over.k % 6); }
     bgc.set(at.bg);
-    pieces.forEach(p => { pose(p, T, P); if (!(drag && drag.p === p)) { const damp = Math.exp(-dt * 5.2); if (calm) { p.off.copy(p.goal); p.vel.set(0, 0, 0); } else { p.vel.addScaledVector(p.off, -dt * 78).addScaledVector(p.goal, dt * 78); } p.vel.multiplyScalar(damp); p.off.addScaledVector(p.vel, dt); } p.rv.addScaledVector(p.rot, -dt * 70); p.rv.z += p.turn * dt * 70; p.rv.multiplyScalar(Math.exp(-dt * 5)); p.rot.addScaledVector(p.rv, dt);
+    pieces.forEach(p => { pose(p, T, P); if (!(drag && drag.p === p)) { const damp = Math.exp(-dt * 5.2); if (calm) { p.off.set(0, 0, 0); p.vel.set(0, 0, 0); } else { p.vel.addScaledVector(p.off, -dt * 78); } p.vel.multiplyScalar(damp); p.off.addScaledVector(p.vel, dt); } p.rv.addScaledVector(p.rot, -dt * 70); p.rv.multiplyScalar(Math.exp(-dt * 5)); p.rot.addScaledVector(p.rv, dt);
       p.lift = lerp(p.lift, Math.max(p.want * 1.5, hover === p && !drag ? .45 : 0), calm ? 1 : 1 - Math.exp(-dt * 13)); p.dim = lerp(p.dim, p.wantDim, calm ? 1 : k);
       let lx = 0, ly = 0; if (P.look.includes(p.id)) { lx = clamp(ptr.x * 2.2, -1, 1) * .2; ly = clamp(ptr.y * 2.2, -1, 1) * .2; if (p.id === 'moon') { lx *= .6; ly *= .6; } }
       const breathe = calm ? 0 : Math.sin(t * 1.3 + p.k * .7) * .018; p.m.position.set(P.x + p.off.x + lx, P.y + p.off.y + ly + breathe, P.z + p.off.z + p.lift + p.k * .011); p.m.rotation.set(P.rx + p.rot.x, P.ry + p.rot.y, P.rz + p.rot.z); p.m.scale.setScalar(P.s * (1 + p.lift * .05) * (1 - p.dim * .3)); p.m.visible = T > .03;
@@ -226,7 +212,9 @@ async function start() {
     renderer.render(scene, camera); }
 
   stage = { refresh(now) { ScrollTrigger.refresh(); measure(); here = -1; update(now); }, st, face, pieces, feel }; window.__stage = stage;
-  await document.fonts.ready; fitWords(); measure(); update(true);
+  // the typeface comes from Google. Give it a moment, but never let a slow connection hold the page: refit the big words when it does arrive
+  const link = $('#font'), typeface = new Promise(done => { const load = () => document.fonts.load('800 40px "Atkinson Hyperlegible Next"').then(done, done); if (link.media === 'all') load(); else link.addEventListener('load', () => setTimeout(load)); });
+  await Promise.race([typeface, new Promise(r => setTimeout(r, 1200))]); fitWords(); measure(); update(true); typeface.then(() => { fitWords(); measure(); ScrollTrigger.refresh(); update(true); });
   // draw everything once before it is needed, so the first far jump doesn't stutter
   pieces.forEach(p => { p.m.visible = true; }); disc.visible = true; disc.scale.setScalar(.001); renderer.render(scene, camera);
   requestAnimationFrame(frame);

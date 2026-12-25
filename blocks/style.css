@@ -19,6 +19,7 @@ main { max-width: 44rem; margin: 0 auto; padding: 7rem 24px 6rem; }
 .word span { text-transform: lowercase; display: inline-block; } .word span::first-letter { text-transform: uppercase; }
 .lead { font-size: 1.35rem; font-weight: 700; line-height: 1.25; letter-spacing: -.01em; margin-bottom: .6em; text-wrap: balance; }
 .fine { font-size: .94rem; }
+.kind { width: fit-content; margin: 0 0 .7rem; padding: 3px 10px; border: 2px solid currentColor; border-radius: 9px; background: var(--bg); font-size: .88rem; font-weight: 700; line-height: 1.35; } #read .kind { margin-bottom: .7rem !important; }
 .glyph { width: 200px; margin: 0 0 1rem -14px; }
 .photo { display: block; width: 180px; height: auto; margin: 0 0 1rem; border-radius: 50%; background: #fff; } .stage .photo { position: absolute; width: 1px; height: 1px; margin: 0; opacity: 0; }   /* on the stage the same photo is part of the 3D scene */
 .acts { display: flex; flex-wrap: wrap; gap: .5rem 1.3rem; align-items: center; margin: 1.1rem 0 0; }
@@ -61,8 +62,7 @@ h2.lead { margin-top: 0; }
 /* ---- skills on the blocks ---- */
 #skills span { padding: 8px 9px; } #skills { gap: 5px; margin: .9rem 0 0; padding: 0; border: 0; min-width: 0; } .skills { padding: 0; list-style: none; } .skills li { margin-bottom: .5em; } .stage .skills { display: none; } #skillSay { margin-top: .7rem; min-height: 6.2em; min-height: 4lh; }
 #tags { position: fixed; inset: 0; z-index: 2; pointer-events: none; overflow: hidden; } #tags b { position: absolute; left: 0; top: 0; padding: 4px 11px; border-radius: 11px; background: #17191F; color: #fff; font-size: .95rem; white-space: nowrap; opacity: 0; transition: opacity .25s; } #tags b.on { opacity: 1; }
-.sure label { display: flex; justify-content: space-between; font-weight: 700; } .sure input { width: 100%; height: 30px; margin: 0; accent-color: var(--ink); cursor: pointer; }
-#call { gap: .5rem .6rem; } #sorted { min-height: 0; margin: 0; font-weight: 700; } #think .acts { margin-top: .6rem; } #think .copy > p:nth-child(2) { margin-bottom: .6em; } [hidden] { display: none !important; }
+[hidden] { display: none !important; }
 .tools svg { width: 25px; height: 25px; fill: none; stroke: currentColor; stroke-width: 2.1; stroke-linecap: round; stroke-linejoin: round; } .tools circle { fill: currentColor; stroke: none; }
 
 .top { position: fixed; z-index: 6; inset: 0 0 auto; display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 16px clamp(18px, 3vw, 40px); }
@@ -74,10 +74,11 @@ h2.lead { margin-top: 0; }
 .rail a { flex: none; display: grid; justify-items: center; gap: 1px; width: 58px; padding: 6px 0 5px; border-radius: 12px; text-decoration: none; transition: background .2s, color .2s; }
 .rail svg { width: 25px; height: 25px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; } .rail circle:not(.o) { fill: currentColor; }
 .rail b { font-size: 12.5px; font-weight: 700; line-height: 1.3; }
+.rail .set { flex: none; display: flex; align-items: center; gap: 2px; margin: -4px 3px; padding: 4px; border-radius: 16px; background: color-mix(in srgb, currentColor 11%, transparent); } .rail i { padding: 0 5px 0 9px; font-size: 13px; font-weight: 700; font-style: normal; }
 @media (hover: hover) { .rail a:hover { background: color-mix(in srgb, currentColor 15%, transparent); } }
 .rail a[aria-current] { background: var(--ink); color: var(--bg); } .rail a:focus-visible { outline-offset: -3px; } .rail a[aria-current]:focus-visible { outline-color: var(--bg); }
 
-html:not(.stage) :is(.rail, #knock, #quiet, .see, .sure, #startSort, #skillSay, #tags, #bloom) { display: none; }
+html:not(.stage) :is(.rail, #knock, #quiet, .see, #skillSay, #tags, #bloom) { display: none; }
 
 /* ---- the stage ---- */
 #scene { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 1; display: none; touch-action: pan-y; }
@@ -95,12 +96,14 @@ html:not(.stage) :is(.rail, #knock, #quiet, .see, .sure, #startSort, #skillSay, 
 .stage .copy > :last-child { margin-bottom: 0; }
 .stage.lowvision #scene, .stage.lowvision .word { filter: blur(9px) contrast(.72); }
 
-#read .lead { font-size: 1.12rem; }
-#me .word { font-size: min(calc(var(--fit, 24) * 1vw), 40vh); } #me .word span { letter-spacing: .62em; margin-right: -.62em; }
+#read .lead { font-size: 1.02rem; line-height: 1.28; margin-bottom: .35em; } #read .copy > p { margin-bottom: .4em; } #read .acts { margin: 0; row-gap: 0; } #read .acts + .lead { margin-top: .8rem; padding-top: .9rem; border-top: 2px solid #D9D8D2; } .nb { white-space: nowrap; }
+/* the papers lie on a sheet of paper, so the big word and the robot never run through the titles */
+.stage #read .copy { padding: 16px 18px 12px; border-radius: 16px; background: #fff; --bg: #fff; box-shadow: 0 10px 30px rgb(0 0 0 / .2); }
+.stage #me .word { font-size: min(calc(var(--fit, 24) * 1vw), 40vh); } .stage #me .word span { letter-spacing: .62em; margin-right: -.62em; }
 
 @media (max-width: 1080px), (max-aspect-ratio: 23/20) {
   .stage .copy, .stage .copy.right { left: 20px; right: 20px; bottom: 84px; width: auto; max-width: 34rem; }
-  .stage .word { padding-top: 88px; } #me .word span { letter-spacing: -.045em; margin: 0; }
+  .stage .word { padding-top: 88px; } .stage #me .word span { letter-spacing: -.045em; margin: 0; }
   /* the words sit over his shirt here: fade it out behind them */
   .stage #vamsi .copy { bottom: 132px; }
   /* on About the blocks travel behind the first lines: fade them out there too */
@@ -115,9 +118,13 @@ html:not(.stage) :is(.rail, #knock, #quiet, .see, .sure, #startSort, #skillSay, 
   .tools span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } .tools button { padding: 6px 9px; }
   .chat { right: 10px; width: calc(100vw - 20px); } .chat .asks { flex-wrap: nowrap; max-height: none; margin: 0 -18px; padding: 2px 18px; scrollbar-width: none; } .asks button { flex: none; min-height: 44px; } .orb canvas { width: 56px; height: 56px; } .see span { padding: 8px 10px; }
   .rail { padding: 4px 14px; -webkit-mask: linear-gradient(90deg, transparent, #000 22px calc(100% - 22px), transparent); mask: linear-gradient(90deg, transparent, #000 22px calc(100% - 22px), transparent); }
-  .stage .fine, .stage #press .copy > p:nth-child(2) { font-size: .9rem; }
+  .stage .fine, .stage #press .copy > .lead + p { font-size: .9rem; }
 
 }
 @media (max-height: 640px) and (min-width: 700px) { body { font-size: 15px; } .stage .fine { display: none; } }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } *, *::before { transition-duration: .01s !important; transition-delay: 0s !important; } }
 .calm, .calm * { scroll-behavior: auto; transition-duration: .01s !important; transition-delay: 0s !important; }
+/* small or short screens: the words come close to the big word and the blocks, so a soft patch of the page colour lies behind them */
+@media (max-height: 760px), (max-width: 620px) {
+  .stage .ch:not(#vamsi, #read, #me) .copy::before { content: ''; position: absolute; z-index: -1; inset: -12px -16px; border-radius: 24px; background: var(--bg); opacity: .93; filter: blur(9px); pointer-events: none; }
+}

@@ -56,9 +56,6 @@ export const FIGURES = [
   { key: 'hello', word: 'HELLO', name: 'A one-legged-arch creature with mismatched eyes, waving', bg: '#E4E7EB', wc: '#17191F', ink: '#17191F', look: ['dotA', 'dotB'], at: {
     arch: [0, -3, 0, 0], sun: [-1.5, -3, 90, 0], petal: [1.5, -3, 0, 0], c: [0, -.45, 0, 0], pill: [.75, -.55, -14, 1], long: [0, .95, 0, 0], moon: [-.78, 1.92, 0, 0], dotA: [-.78, 1.92, 0, 1], flower: [.82, 2.06, 0, 0], dotB: [.82, 2.06, 0, 1],
     short: [-.78, 2.9, -9, 0], butter: [-2.35, -.75, 62, 0], orange: [2.4, .5, 58, 0], loop: [3.12, 1.85, 152, 0] } },
-  { key: 'think', word: 'THINK', name: 'The robot having a bright idea: a light bulb above its raised arm', bg: '#0E3B36', wc: '#8FE3CF', ink: '#F7F4EC', look: ['dotA', 'dotB'], at: {
-    arch: [-1.2, -3, 0, 0], loop: [-1.2, -3, 0, -1], c: [-1.2, -.45, 0, 0], long: [-1.2, .95, 0, 0], pill: [-1.2, .93, 0, 1], moon: [-1.98, 1.92, 0, 0], dotA: [-1.98, 1.92, 0, 1], flower: [-.38, 2.06, 0, 0], dotB: [-.38, 2.06, 0, 1],
-    butter: [-3.3, -.9, 66, 0], orange: [1.35, .1, 38, 0], sun: [2.75, 2.0, 90, 0], petal: [2.75, 2.0, 0, 0], short: [2.75, 1.6, 0, 0] } },
   { key: 'listen', word: 'LISTEN', name: 'The robot with one giant ear, listening to three lines of code, each deeper than the last', bg: '#BCD3F7', wc: '#2B46F0', ink: '#17191F', look: ['dotA', 'dotB'], at: {
     sun: [-1.9, -2.95, 90, 0], petal: [-1.7, -2.95, 0, 0], c: [-1.8, -.8, 0, 0], long: [-1.8, .6, 0, 0], pill: [-1.8, .58, 0, 1], moon: [-2.58, 1.57, 0, 0], dotA: [-2.58, 1.57, 0, 1], flower: [-.98, 1.71, 0, 0], dotB: [-.98, 1.71, 0, 1],
     loop: [-3.3, .75, 90, 0], arch: [-.2, .75, -90, 0], orange: [2.55, 1.6, 0, 0], butter: [2.95, .72, 0, 0], short: [3.02, -.16, 0, 0] } },
