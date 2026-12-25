@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Vamsi Krishna Kosuri</title>
+<meta name="description" content="Vamsi Krishna Kosuri, PhD candidate in AI and human-computer interaction at the University of North Texas, makes programming tools for the people software usually leaves out.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0B0D12">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400..800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="./style.css">
+</head>
+<body>
+<a class="skip" href="#listen">Skip to the work</a>
+<header class="top">
+  <a class="me" href="#vamsi">Vamsi Krishna Kosuri</a>
+  <div class="tools" role="group" aria-label="Page settings">
+    <button type="button" id="sound" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 0 1 16 0v3a3.5 3.5 0 0 1-7 0 2.5 2.5 0 0 0-2-2.4A3.2 3.2 0 1 1 15 9.5"/></svg><span>Sound off</span></button>
+    <button type="button" id="motion" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 15c3-9 6-9 8-3s5 6 7-1 3-5 5-4"/><circle cx="6" cy="19" r="1.6"/></svg><span>Motion on</span></button>
+    <button type="button" id="plain" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 11h16M4 16h10"/></svg><span>Plain text</span></button>
+  </div>
+</header>
+
+<main id="main">
+<section class="ch" id="vamsi" data-key="face">
+  <h1 class="word"><span>VAMSI</span></h1>
+  <div class="copy">
+    <p class="lead">I design AI and programming tools for the people software usually leaves out.</p>
+    <p>PhD candidate in AI and human-computer interaction, University of North Texas.</p>
+  </div>
+  <div class="copy right talk" id="talk">
+    <h2 class="lead" id="aiMe">Meet AI me.</h2>
+    <p id="reply" aria-hidden="true">Ask about my work. I'm an AI version of Vamsi, and I answer from facts about him.</p>
+    <p class="hush" id="replyText" role="status">Ask about my work. I'm an AI version of Vamsi, and I answer from facts about him.</p>
+    <div class="asks" role="group" aria-label="Questions to start with">
+      <button type="button" data-ask="ai">What do you do with AI?</button><button type="button" data-ask="how">How do you work?</button><button type="button" data-ask="next">What are you looking for?</button>
+    </div>
+    <form id="ask"><label class="hush" for="q">Ask AI me a question</label><input id="q" name="q" type="text" maxlength="300" autocomplete="off" placeholder="Ask me anything"><button type="submit" class="act">Ask</button></form>
+  </div>
+</section>
+
+<section class="ch" id="build" data-key="hello">
+  <h2 class="word"><span>BUILD</span></h2>
+  <div class="copy right">
+    <p class="lead">Fourteen blocks. Every project is another way to put them together.</p>
+    <p>I study how blind, low-vision and neurodivergent people learn to program, then build the tools they ask for.</p>
+    <div class="acts"><button type="button" class="act" id="knock">Knock it over</button></div>
+  </div>
+</section>
+
+<section class="ch" id="think" data-key="think">
+  <h2 class="word"><span>THINK</span></h2>
+  <div class="copy">
+    <p class="lead">AI that knows when to ask.</p>
+    <p>This tiny model sorts blocks: straight to the left, round to the right. When it isn't sure, it asks you.</p>
+    <div class="sure"><label for="sure">How sure must it be? <output id="sureOut" for="sure">80%</output></label><input type="range" id="sure" min="50" max="94" step="2" value="80" aria-valuetext="80 percent"></div>
+    <p class="say" id="sorted" role="status"></p>
+    <div class="acts" id="call" role="group" aria-label="Your decision" hidden><button type="button" class="act" data-call="0">Straight</button><button type="button" class="act" data-call="1">Round</button></div>
+    <div class="acts" id="startSort"><button type="button" class="act" id="sort">Let it sort</button></div>
+  </div>
+</section>
+
+<section class="ch" id="listen" data-key="listen">
+  <h2 class="word"><span>LISTEN</span></h2>
+  <div class="copy">
+    <p class="lead">Hear how deep the code goes.</p>
+    <p>Most people see nesting as indentation. Our audio cues give every level its own pitch, so a blind programmer can hear the shape of a program.</p>
+    <div class="acts"><button type="button" class="act" id="play">Play this program</button><a href="https://rubelhassan.github.io/eaf-blockly">Try Accessible Blockly</a></div>
+    <p class="say" id="heard" role="status"></p>
+  </div>
+</section>
+
+<section class="ch" id="press" data-key="press">
+  <h2 class="word"><span>PRESS</span></h2>
+  <div class="copy right">
+    <p class="lead">Every block, without a mouse.</p>
+    <p>Blockly was built for dragging. I helped make it work from the keyboard and with a screen reader. This program is live: try it.</p>
+    <p class="fine">DiscoverABILITY Lab. Funded by Google's Blockly Accessibility Fund.</p>
+  </div>
+  <div class="copy">
+    <ul class="tree" id="tree" role="tree" tabindex="0" aria-label="A small block program"></ul>
+    <p class="say" id="treeSay" role="status">Pick a line, or use the arrow keys.</p>
+  </div>
+</section>
+
+<section class="ch" id="focus" data-key="focus">
+  <h2 class="word"><span>FOCUS</span></h2>
+  <div class="copy">
+    <p class="lead">A tool that bends to the way you think.</p>
+    <p>My dissertation is on AI that adapts block-based programming to each neurodivergent learner, designed with the people it is for. Not yet published.</p>
+    <div class="acts"><button type="button" class="act" id="quiet" aria-pressed="false">Quiet the rest</button><a href="mailto:kosurivamsi5@gmail.com?subject=Your%20dissertation%20tool">Ask me about it</a></div>
+  </div>
+</section>
+
+<section class="ch" id="look" data-key="look">
+  <h2 class="word"><span>LOOK</span></h2>
+  <div class="copy right">
+    <p class="lead">Check a page through someone else's eyes.</p>
+    <p>AI-AC is my Chrome extension. It scores any website for each disability profile, and an optional AI vision pass looks at the page the way a person does.</p>
+    <div class="see" role="radiogroup" aria-label="See this page as">
+      <label><input type="radio" name="see" value="typical" checked><span>Typical</span></label><label><input type="radio" name="see" value="colour"><span>Colour-blind</span></label><label><input type="radio" name="see" value="low"><span>Low vision</span></label>
+    </div>
+    <div class="acts"><a href="https://chromewebstore.google.com/detail/kkfchmjomomkiggchkodggcniklniika">Add AI-AC to Chrome</a><a href="https://github.com/vamsikrishnakosuri/ai-ac">Source code</a></div>
+  </div>
+</section>
+
+<section class="ch" id="meet" data-key="meet">
+  <h2 class="word"><span>MEET</span></h2>
+  <div class="copy">
+    <p class="lead">Two strangers, one call.</p>
+    <p>Strangers Connect pairs people around the world for live video, with end-to-end encrypted messages.</p>
+    <div class="acts"><a href="https://strangers-connect.vercel.app">Open Strangers Connect</a><a href="https://github.com/vamsikrishnakosuri/StrangersConnect">Source code</a></div>
+  </div>
+</section>
+
+<section class="ch" id="read" data-key="read">
+  <h2 class="word"><span>READ</span></h2>
+  <div class="copy right">
+    <p class="lead">An Extension-Based Accessibility Framework for Making Blockly Accessible to Blind and Low-Vision Users</p>
+    <p>Mollik, <strong>Kosuri</strong>, Djalali, Ludi, Mountapmbeme. UISE '26, ACM.</p>
+    <div class="acts"><a href="https://dl.acm.org/doi/pdf/10.1145/3786169.3788398">Paper (PDF)</a><a href="https://doi.org/10.1145/3786169.3788398">DOI</a><a href="https://arxiv.org/abs/2601.10688">arXiv</a></div>
+    <p class="fine">Two more papers on accessible block-based programming are under review.</p>
+  </div>
+</section>
+
+<section class="ch" id="teach" data-key="teach">
+  <h2 class="word"><span>TEACH</span></h2>
+  <div class="copy">
+    <p class="lead">I like the moment it clicks for someone who was told it wasn't for them.</p>
+    <p>I mentor undergraduates through their first research projects with UR2PhD, and have been a teaching assistant for Human-Computer Interaction, Assembly Language, Cyber Security and Secure E-Commerce.</p>
+  </div>
+</section>
+
+<section class="ch" id="me" data-key="vamsi">
+  <h2 class="word"><span>ME</span></h2>
+  <div class="copy right">
+    <p class="lead">From Visakhapatnam, India. Now in Texas.</p>
+    <p>Fourth-year PhD candidate with Dr. Stephanie Ludi in the DiscoverABILITY Lab. I move between research with people and shipping real software. I speak Telugu and English.</p>
+    <p class="fine">Co-design, usability studies, qualitative analysis, human-centred AI. JavaScript, Python, C#. Figma, WCAG 2.2, screen readers.</p>
+  </div>
+</section>
+
+<section class="ch" id="write" data-key="write">
+  <h2 class="word"><span>WRITE</span></h2>
+  <div class="copy">
+    <p class="lead">Tell me who your software is leaving out.</p>
+    <p>I'm looking for summer 2027 internships in AI, HCI, product design, UX research and accessibility, and for research collaborators.</p>
+    <div class="acts"><a class="mail" href="mailto:kosurivamsi5@gmail.com">kosurivamsi5@gmail.com</a></div>
+    <div class="acts"><a href="https://www.linkedin.com/in/vamsikrishnakosuri/">LinkedIn</a><a href="https://github.com/vamsikrishnakosuri">GitHub</a></div>
+  </div>
+</section>
+</main>
+
+<nav class="rail" id="rail" aria-label="Chapters"></nav>
+<script type="module" src="./main.js"></script>
+</body>
+</html>

@@ -1,0 +1,216 @@
+/* The stage: a lit face of zeros and ones, and fourteen blocks that rebuild into a new figure for every chapter.
+   All words, links and controls live in the HTML; this file only stages them. */
+import * as THREE from 'three';
+import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
+import gsap from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { PIECES, FIGURES, toPath } from './pieces.js';
+import { makeFace, MOODS } from './face.js';
+import { ANSWERS } from './answers.js';
+gsap.registerPlugin(ScrollTrigger);
+
+const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const html = document.documentElement, clamp = (v, a, b) => Math.max(a, Math.min(b, v)), smooth = t => t * t * (3 - 2 * t), lerp = (a, b, t) => a + (b - a) * t;
+const chapters = $$('.ch'), fig = Object.fromEntries(FIGURES.map(f => [f.key, f]));
+const FACE = { key: 'face', bg: '#0B0D12', wc: '#262B3A', ink: '#F7F4EC', look: [], at: Object.fromEntries(PIECES.map((p, k) => [p.id, [Math.cos(k * 2.4) * 13, Math.sin(k * 2.4) * 9, k * 70, -2]])) };
+const scenes = chapters.map(c => fig[c.dataset.key] || FACE), ME = scenes.findIndex(s => s.key === 'vamsi');
+let calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* ---- flat figures: the menu, and the pictures of the plain page ---- */
+const flat = (f, tag = '') => `<svg viewBox="-4.2 -4 8.4 8" aria-hidden="true" focusable="false" ${tag}><g transform="scale(1 -1)">${PIECES.map(p => [p, f.at[p.id]]).sort((a, b) => a[1][3] - b[1][3]).map(([p, [x, y, r, , z = 1]]) => `<path data-c style="--c:${p.color}" fill="${p.color}" transform="translate(${x} ${y}) rotate(${r}) scale(${z})" d="${toPath(p.d)}"/>`).join('')}</g></svg>`;
+const MENU = {   // plain, familiar signs: the strange things happen on the page, not in the menu
+  face: ['Home', '<path d="M4 11.500 12 5l8 6.500M6 10v9h12v-9M10 19v-5h4v5"/>'],
+  hello: ['Build', '<path d="M5 14h14v5H5zM8 9h8v5H8zM11 4h5v5h-5z"/>'],
+  think: ['Think', '<path d="M9 17c0-2.500-3-3.500-3-7.500a6 6 0 0 1 12 0c0 4-3 5-3 7.500zM10 20.500h4"/>'],
+  listen: ['Listen', '<path d="M4 16v-4a8 8 0 0 1 16 0v4M4 14h3.500v6H6a2 2 0 0 1-2-2zM20 14h-3.500v6H18a2 2 0 0 0 2-2z"/>'],
+  press: ['Press', '<path d="M6 4h12a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zM8 12h8M13 9l3 3-3 3"/>'],
+  focus: ['Focus', '<circle class="o" cx="12" cy="12" r="8.500"/><circle class="o" cx="12" cy="12" r="4.500"/><circle cx="12" cy="12" r="1.200"/>'],
+  look: ['Look', '<path d="M2.500 12C5 7.500 8.300 5.500 12 5.500s7 2 9.500 6.500c-2.500 4.500-5.800 6.500-9.500 6.500S5 16.500 2.500 12z"/><circle cx="12" cy="12" r="3"/>'],
+  meet: ['Meet', '<circle class="o" cx="8" cy="8" r="3.200"/><circle class="o" cx="17" cy="9" r="2.600"/><path d="M2.500 19c0-3.500 2.500-5.500 5.500-5.500s5.500 2 5.500 5.500M16 14.200c3-.4 5.500 1.300 5.500 4.800"/>'],
+  read: ['Read', '<path d="M12 7c-2-1.700-5-2-8.500-2v13c3.500 0 6.500.3 8.500 2 2-1.700 5-2 8.500-2V5C17 5 14 5.300 12 7zM12 7v13"/>'],
+  teach: ['Teach', '<path d="M2 9.500 12 5l10 4.500L12 14zM6.500 12v4.500c3 2.500 8 2.500 11 0V12M22 9.500V15"/>'],
+  vamsi: ['About', '<circle class="o" cx="12" cy="8" r="4"/><path d="M4.500 20.500c0-4.500 3.300-7 7.500-7s7.500 2.500 7.500 7"/>'],
+  write: ['Write', '<path d="M3 6h18v13H3zM3.500 6.500 12 13l8.500-6.500"/>'] };
+$('#rail').innerHTML = chapters.map((c, i) => { const [n, d] = MENU[scenes[i].key]; return `<a href="#${c.id}"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">${d}</svg><b>${n}</b></a>`; }).join('');
+chapters.forEach((c, i) => { if (i && !scenes[i].ring) $('.word', c).insertAdjacentHTML('afterend', `<div class="glyph">${flat(scenes[i])}</div>`); });
+const railLinks = $$('#rail a');
+
+/* ---- sound: one plucked note per nesting level ---- */
+let audio = null, soundOn = false;
+function tone(level, when = 0, force) { if (!soundOn && !force) return; try { audio = audio || new AudioContext(); audio.resume(); const t = audio.currentTime + when, o = audio.createOscillator(), g = audio.createGain();
+  o.type = 'triangle'; o.frequency.value = 262 * 2 ** (level * 4 / 12); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.2, t + .012); g.gain.exponentialRampToValueAtTime(.001, t + .5); o.connect(g).connect(audio.destination); o.start(t); o.stop(t + .55); } catch (e) { /* no audio here */ } }
+function press(btn, on, text) { btn.setAttribute('aria-pressed', on); if (text) $('span', btn).textContent = text; }
+$('#sound').onclick = e => { soundOn = !soundOn; press(e.currentTarget, soundOn, soundOn ? 'Sound on' : 'Sound off'); tone(2); };
+
+let stage = null;
+$('#plain').onclick = e => { const on = html.classList.contains('stage'); html.classList.toggle('stage', !on); press(e.currentTarget, on); if (on) paint(fig.read); else if (stage) stage.refresh(true); scrollTo(0, 0); };
+$('#motion').onclick = e => { calm = !calm; html.classList.toggle('calm', calm); press(e.currentTarget, !calm, calm ? 'Motion off' : 'Motion on'); };
+if (calm) { html.classList.add('calm'); press($('#motion'), false, 'Motion off'); }
+function paint(s) { html.style.setProperty('--bg', s.bg); html.style.setProperty('--ink', s.ink); html.style.setProperty('--wc', s.wc); $('meta[name=theme-color]').content = s.bg; }
+
+/* ---- giant words: as wide as the screen allows ---- */
+function fitWords() { const g = document.createElement('canvas').getContext('2d'); g.font = '800 100px "Atkinson Hyperlegible Next", system-ui, sans-serif';
+  chapters.forEach(c => { const el = $('.word span', c), n = el.textContent.length, w = g.measureText(el.textContent).width - n * 4.5; $('.word', c).style.setProperty('--fit', Math.min(95 / (w / 100), innerHeight * (n < 3 ? .6 : .56) / innerWidth * 100).toFixed(2)); }); }
+
+// words slide between chapters, but not while the stage is being set up
+new MutationObserver(() => { const on = html.classList.contains('stage'), moving = html.classList.contains('moving');
+  if (!on && moving) html.classList.remove('moving'); else if (on && !moving) setTimeout(() => { if (html.classList.contains('stage') && !html.classList.contains('moving')) html.classList.add('moving'); }, 120); }).observe(html, { attributes: true, attributeFilter: ['class'] });
+
+/* a block's outline as a three.js shape */
+function outline(p) { const s = new THREE.Shape(); p.d.forEach(c => { if (c[0] === 'M') s.moveTo(c[1], c[2]); else if (c[0] === 'L') s.lineTo(c[1], c[2]); else if (c[0] === 'Q') s.quadraticCurveTo(c[1], c[2], c[3], c[4]); else if (c[0] === 'A') s.absarc(c[1], c[2], c[3], c[4], c[5], !!c[6]); }); return s; }
+
+async function start() {
+  await Promise.race([document.fonts.load('800 90px "Atkinson Hyperlegible Next"'), new Promise(r => setTimeout(r, 1500))]).catch(() => {});
+  fitWords(); addEventListener('resize', fitWords);
+  const canvas = document.createElement('canvas'); canvas.id = 'scene'; canvas.setAttribute('aria-hidden', 'true');
+  let renderer; try { renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' }); } catch (e) { paint(fig.read); return; }   // no 3D: the plain page stands on its own
+  document.body.prepend(canvas); paint(FACE); html.classList.add('stage');
+  renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2)); renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap; renderer.toneMapping = THREE.NeutralToneMapping;
+  const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(26, 1, .1, 60); camera.position.z = 17.5;
+  const pm = new THREE.PMREMGenerator(renderer); scene.environment = pm.fromScene(new RoomEnvironment(), .04).texture; scene.environmentIntensity = .42;
+  const sun = new THREE.DirectionalLight('#FFF6EA', 2.15); sun.position.set(-5, 7, 9); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); sun.shadow.radius = 5; sun.shadow.normalBias = .03; sun.shadow.bias = -.0004;
+  Object.assign(sun.shadow.camera, { left: -8, right: 8, top: 7, bottom: -7, near: 1, far: 26 }); scene.add(sun, sun.target);
+  // an invisible wall just in front of the lettering: it only shows shadows, so the blocks really shade the words
+  const wall = new THREE.Mesh(new THREE.PlaneGeometry(60, 40), new THREE.ShadowMaterial({ depthWrite: false, opacity: .26 })); wall.position.z = -1.1; wall.receiveShadow = true; scene.add(wall);
+
+  /* the fourteen blocks */
+  const world = new THREE.Group(); scene.add(world);
+  const pieces = PIECES.map((p, k) => { const s = outline(p);
+    const g = new THREE.ExtrudeGeometry(s, { depth: .5, bevelEnabled: true, bevelThickness: .07, bevelSize: .055, bevelOffset: -.055, bevelSegments: 5, curveSegments: 40 }); g.translate(0, 0, -.25);
+    const m = new THREE.Mesh(g, new THREE.MeshPhysicalMaterial({ color: p.color, roughness: .46, clearcoat: .35, clearcoatRoughness: .35 })); m.castShadow = m.receiveShadow = true; world.add(m);
+    const color = new THREE.Color(p.color);
+    return { id: p.id, k, m, color, show: color.clone(), off: new THREE.Vector3(), vel: new THREE.Vector3(), goal: new THREE.Vector3(), turn: 0, rot: new THREE.Vector3(), rv: new THREE.Vector3(), lift: 0, want: 0, dim: 0, wantDim: 0, order: ((k * 5) % 14) / 13 }; });
+  const by = Object.fromEntries(pieces.map(p => [p.id, p]));
+
+  /* every figure is a different size: scale and centre each one so it fills the same space */
+  const spot = new THREE.Vector3(), turn = new THREE.Euler(), fits = scenes.map(f => { if (f === FACE) return null; let y0 = 9, y1 = -9, x1 = 0; pieces.forEach(p => { const [x, y, r, , z = 1] = f.at[p.id], a = p.m.geometry.attributes.position; turn.set(0, 0, r * Math.PI / 180); for (let i = 0; i < a.count; i += 7) { spot.fromBufferAttribute(a, i).multiplyScalar(z).applyEuler(turn); y0 = Math.min(y0, spot.y + y); y1 = Math.max(y1, spot.y + y); x1 = Math.max(x1, Math.abs(spot.x + x)); } });
+    return { s: Math.min(1.06, 6.7 / (y1 - y0), 3.45 / x1), y: (y0 + y1) / 2, dx: f.key === 'vamsi' ? 0 : chapters[scenes.indexOf(f)].querySelector('.copy.right') ? -.6 : .6 }; }); fits.forEach((f, i) => { if (!f) fits[i] = fits[i + 1]; });
+
+  /* the face */
+  const face = await makeFace(); scene.add(face.group);
+  let faceOn = true;
+  /* small, human changes only: he settles back to a calm face each time */
+  let calmAt = 0; function feel(name, hold = 1600) { gsap.killTweensOf(face.mood); clearTimeout(calmAt); gsap.to(face.mood, { ...MOODS[name], duration: calm ? .01 : .9, ease: 'sine.inOut' }); if (hold) calmAt = setTimeout(() => feel('neutral', 0), hold); }
+
+  /* ---- talk to AI me: he looks at the question, a slice of light passes through his face, and the answer appears as text. The face never pretends to speak ---- */
+  const talk = $('#talk'), reply = $('#reply'), whole = $('#replyText'), q = $('#q'), log = []; let asking = 0;
+  function show(text) { whole.textContent = text; reply.textContent = text; reply.scrollTop = 0; if (!calm) gsap.fromTo(reply, { opacity: 0, y: 8 }, { opacity: 1, y: 0, duration: .6, ease: 'power2.out' }); }
+  function scan(on) { const u = face.U; gsap.killTweensOf([u.uScan, u.uScanOn]); if (calm) { u.uScanOn.value = 0; return; } if (on === 'wait') { gsap.fromTo(u.uScan, { value: 0 }, { value: 1, duration: 1.7, ease: 'sine.inOut', repeat: -1, yoyo: true }); gsap.to(u.uScanOn, { value: 1, duration: .3 }); }
+    else if (on) { gsap.fromTo(u.uScan, { value: 0 }, { value: 1, duration: 1.5, ease: 'sine.inOut' }); gsap.fromTo(u.uScanOn, { value: 1 }, { value: 0, duration: .5, delay: 1.1, ease: 'sine.in' }); } else gsap.to(u.uScanOn, { value: 0, duration: .5 }); }
+  async function ask(text, prepared) { const mine = ++asking; talk.classList.add('spoken'); log.push({ role: 'user', content: text }); if (prepared) { log.push({ role: 'assistant', content: prepared }); show(prepared); scan(true); feel('notice', 1600); return; }
+    show('Let me think.'); scan('wait'); feel('consider', 0); let out = '';
+    try { const r = await fetch('/api/chat', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ as: 'me', messages: log.slice(-8) }), signal: AbortSignal.timeout(20000) }); out = r.ok ? (await r.json()).reply : ''; } catch (e) { out = ''; }
+    if (mine !== asking) return; scan(false); feel('neutral', 0); if (out) log.push({ role: 'assistant', content: out }); else log.pop();
+    show(out || "I can't reach that answer right now. Try one of the questions below, or email the real me from the last page."); }
+  // three questions at a time: the one you ask makes room for the next
+  const queue = [...ANSWERS]; $$('[data-ask]').forEach(b => { let a = queue.shift(); const set = () => { b.textContent = a.ask; }; set(); b.onclick = () => { const mine = a; queue.push(a); a = queue.shift(); set(); ask(mine.ask, mine.say); }; });
+  $('#ask').addEventListener('submit', e => { e.preventDefault(); const text = q.value.trim(); if (!text) { q.focus(); return; } q.value = ''; ask(text); });
+  q.addEventListener('focus', () => feel('notice', 1400));
+  new ResizeObserver(() => html.style.setProperty('--talk', talk.offsetHeight + 'px')).observe(talk);
+
+  /* ---- where we are in the story: T runs 0, 1, 2 ... one whole number per chapter, resting on each ---- */
+  const st = { T: 0 }; let centers = [], here = -1, goal = 0;
+  function measure() { centers = chapters.map(c => c.offsetTop + c.offsetHeight / 2); }
+  function where() { const y = scrollY + innerHeight / 2; let i = centers.findIndex(c => c > y); if (i < 0) return centers.length - 1; if (!i) return 0; const f = (y - centers[i - 1]) / (centers[i] - centers[i - 1]); return i - 1 + smooth(clamp((f - .3) / .4, 0, 1)); }
+  function update(now) { if (!html.classList.contains('stage')) return; goal = where(); if (calm) goal = Math.round(goal); if (now) { gsap.killTweensOf(st); st.T = goal; } else gsap.to(st, { T: goal, duration: calm ? .01 : .55, ease: 'power2.out', overwrite: true });
+    const n = Math.round(goal); if (n !== here) { here = n; paint(scenes[n]); chapters.forEach((c, i) => { c.classList.toggle('on', i === n); c.classList.toggle('past', i < n); }); railLinks.forEach((a, i) => { if (i === n) { a.setAttribute('aria-current', 'true'); const r = $('#rail'); r.scrollTo({ left: a.offsetLeft - (r.clientWidth - a.offsetWidth) / 2, behavior: calm ? 'auto' : 'smooth' }); } else a.removeAttribute('aria-current'); }); leave(); } }
+  ScrollTrigger.create({ start: 0, end: 'max', onUpdate: () => update() });
+  function go(i) { scrollTo({ top: Math.max(0, centers[i] - innerHeight / 2), behavior: calm ? 'auto' : 'smooth' }); }
+  railLinks.forEach((a, i) => { a.onclick = e => { if (!html.classList.contains('stage')) return; e.preventDefault(); go(i); history.replaceState(null, '', a.hash); }; });
+  $$('a[href^="#"]:not(#rail a)').forEach(a => a.addEventListener('click', e => { if (!html.classList.contains('stage')) return; const i = chapters.findIndex(c => '#' + c.id === a.hash); if (i >= 0) { e.preventDefault(); go(i); chapters[i].querySelector('.copy a, .copy button')?.focus({ preventScroll: true }); } }));
+  // tabbing into a chapter brings it on stage
+  chapters.forEach((c, i) => c.addEventListener('focusin', () => { if (html.classList.contains('stage') && Math.round(where()) !== i) go(i); }));
+
+  function size() { const w = innerWidth, h = innerHeight; renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); measure(); }
+  size(); addEventListener('resize', () => { size(); update(true); });
+  const view = () => { const h = 2 * 17.5 * Math.tan(13 * Math.PI / 180), w = h * camera.aspect, stack = innerWidth <= 1080 || camera.aspect < 1.15; return { w, h, stack, s: stack ? Math.min(.8, w / 8.6, h / 13.2) : Math.min(.9, w / 14), y: stack ? h * .142 : .42 }; };
+
+  /* ---- pointer: the lamp, his eyes, and blocks you can pull ---- */
+  const ptr = { x: -.35, y: .35, px: 0, py: 0, speed: 0, idle: 0, touch: 0 }, lamp = new THREE.Vector3(-4, 4, 4), ray = new THREE.Raycaster(), ndc = new THREE.Vector2(); let hover = null, drag = null;
+  const toWorld = (x, y) => { const v = view(); return new THREE.Vector3(x * v.w / 2, y * v.h / 2, 0); };
+  addEventListener('pointermove', e => { const x = e.clientX / innerWidth * 2 - 1, y = 1 - e.clientY / innerHeight * 2; ptr.speed += Math.hypot(x - ptr.x, y - ptr.y); ptr.x = x; ptr.y = y; ptr.idle = 0;
+    if (drag) { const w = toWorld(x, y).multiplyScalar(1 / world.scale.x); drag.p.off.copy(drag.o).add(w.sub(drag.a)); drag.p.off.z = 1.4; drag.p.vel.set(0, 0, 0); } });
+  const hit = () => { ndc.set(ptr.x, ptr.y); ray.setFromCamera(ndc, camera); const h = ray.intersectObjects(pieces.map(p => p.m), false)[0]; return h ? pieces.find(p => p.m === h.object) : null; };
+  canvas.addEventListener('pointerdown', e => { ptr.x = e.clientX / innerWidth * 2 - 1; ptr.y = 1 - e.clientY / innerHeight * 2; const p = hit();
+    if (p) { drag = { p, a: toWorld(ptr.x, ptr.y).multiplyScalar(1 / world.scale.x), o: p.off.clone() }; tone(p.k % 6); if (e.pointerType === 'mouse') canvas.setPointerCapture(e.pointerId); return; }
+    if (face.U.uGather.value > .8 && !calm) gsap.fromTo(ptr, { touch: 1.6 }, { touch: 0, duration: 1.4, ease: 'power3.out' }); });   // a press lifts the digits near the lamp
+  addEventListener('pointerup', () => { if (drag) { drag.p.rv.set(0, 0, (Math.random() - .5) * 9); drag = null; } });
+
+  /* ---- chapter toys ---- */
+  function leave() { pieces.forEach(p => { p.want = 0; p.wantDim = 0; }); unsort(); clearTimers(); press($('#quiet'), false); $('#quiet').textContent = 'Quiet the rest'; see('typical'); const r = $('input[value=typical]'); if (r) r.checked = true; }
+  /* think: a one-number model. It measures how much of each outline curves, turns that into a confidence, and leaves the rest to you */
+  const seen = Object.fromEntries(pieces.map((p, k) => { const s = outline(PIECES[k]).getPoints(40), n = s.length; let all = 0, curved = 0;
+    s.forEach((b, i) => { const a = s[(i + n - 1) % n], c = s[(i + 1) % n], l1 = b.distanceTo(a), l2 = c.distanceTo(b); if (l1 < 1e-6 || l2 < 1e-6) return; let t = Math.abs(Math.atan2(c.y - b.y, c.x - b.x) - Math.atan2(b.y - a.y, b.x - a.x)); if (t > Math.PI) t = Math.PI * 2 - t; all += l2; if (t > .005 && t < .35 && l1 < .25 && l2 < .25 && t / l2 < 5) curved += l2; });
+    const round = 1 / (1 + Math.exp(-9 * (curved / all - .5))); p.m.geometry.computeBoundingBox(); const b = p.m.geometry.boundingBox; return [p.id, { round, sure: Math.max(round, 1 - round), w: b.max.x - b.min.x, h: b.max.y - b.min.y, cx: (b.max.x + b.min.x) / 2, cy: (b.max.y + b.min.y) / 2 }]; }));
+  const THINK = scenes.findIndex(s => s.key === 'think'), mine = {}; let sorting = false;
+  function shelf(list, x, w) { const rows = []; list.sort((a, b) => seen[b.id].h - seen[a.id].h).forEach(p => { const s = seen[p.id]; let row = rows.find(r => r.w + s.w <= w); if (!row) rows.push(row = { w: 0, h: s.h, items: [] }); row.items.push([p, row.w + s.w / 2]); row.w += s.w + .16; });
+    let y = rows.reduce((a, r) => a + r.h + .2, -.2) / 2 - .1; rows.forEach(r => { r.items.forEach(([p, at]) => { const s = seen[p.id], a = scenes[THINK].at[p.id]; let turn = -a[2]; while (turn < -180) turn += 360; while (turn > 180) turn -= 360; p.turn = turn * Math.PI / 180; p.goal.set(x + at - (r.w - .16) / 2 - s.cx - a[0], y - r.h / 2 - s.cy - a[1], .1 - a[3] * .62); }); y -= r.h + .2; }); }
+  function sort() { const need = $('#sure').value / 100, left = [], right = [], ask = []; sorting = true; pieces.forEach(p => { p.want = 0; const s = seen[p.id]; (p.id in mine ? (mine[p.id] ? right : left) : s.sure < need ? ask : s.round > .5 ? right : left).push(p); });
+    const done = 14 - ask.length - Object.keys(mine).length, yours = Object.keys(mine).length; shelf(left, -2.95, 3.2); shelf(right, 2.95, 3.2); shelf(ask, 0, 2.5); const next = ask[0]; if (next) next.want = .8;
+    $('#startSort').hidden = true; $('#call').hidden = !next; $('#sorted').textContent = `AI sorted ${done}${yours ? `, you ${yours}` : ''}. ` + (next ? `Not sure about ${ask.length}. Is the raised one round?` : yours ? 'Done, together.' : 'It never asked. Was it right?'); }
+  function unsort() { sorting = false; Object.keys(mine).forEach(k => delete mine[k]); pieces.forEach(p => { p.goal.set(0, 0, 0); p.turn = 0; }); $('#startSort').hidden = false; $('#call').hidden = true; $('#sorted').textContent = ''; }
+  $('#sort').onclick = () => { sort(); tone(2); const b = $('#call button'); if (!$('#call').hidden) b.focus({ preventScroll: true }); else $('#sure').focus({ preventScroll: true }); };
+  $('#sure').addEventListener('input', e => { const v = e.target.value; $('#sureOut').textContent = v + '%'; e.target.setAttribute('aria-valuetext', v + ' percent'); Object.keys(mine).forEach(k => delete mine[k]); sort(); });
+  $$('[data-call]').forEach(b => { b.onclick = () => { const p = pieces.find(x => x.want > .5); if (!p) return; mine[p.id] = +b.dataset.call; tone(b.dataset.call === '1' ? 5 : 1); sort(); if ($('#call').hidden) $('#sure').focus({ preventScroll: true }); }; });
+  let timers = []; const clearTimers = () => { timers.forEach(clearTimeout); timers = []; };
+  $('#knock').onclick = () => { tone(0); pieces.forEach(p => { p.vel.set((Math.random() - .5) * 26, 5 + Math.random() * 15, (Math.random() - .1) * 9); p.rv.set((Math.random() - .5) * 16, (Math.random() - .5) * 16, (Math.random() - .5) * 22); }); };
+  const PROGRAM = [['long', 0, 'when run is clicked'], ['orange', 1, 'repeat 3 times'], ['butter', 2, 'if the sensor is on'], ['short', 3, 'say hello'], ['pill', 2, 'end if'], ['c', 1, 'end repeat']];
+  $('#play').onclick = () => { clearTimers(); PROGRAM.forEach(([id, d, text], i) => { tone(d, i * .55, true); timers.push(setTimeout(() => { pieces.forEach(p => { p.want = 0; }); by[id].want = 1; $('#heard').textContent = text; }, i * 550)); }); timers.push(setTimeout(() => { pieces.forEach(p => { p.want = 0; }); $('#heard').textContent = 'Deeper code, higher note.'; }, PROGRAM.length * 550)); };
+  const TREE = [['long', 0, 'when run is clicked', -1], ['orange', 0, 'wait 1 second', -1], ['c', 0, 'repeat 3 times', -1], ['butter', 1, 'say hello', 2], ['short', 0, 'play a chime', -1]], tree = $('#tree'); let cur = 0;
+  tree.innerHTML = TREE.map(([, d, t], i) => `<li role="treeitem" id="t${i}" aria-level="${d + 1}" aria-selected="false" ${i === 2 ? 'aria-expanded="true"' : ''} style="padding-left:${12 + d * 22}px">${t}</li>`).join('');
+  function pick(i, speak = true) { cur = clamp(i, 0, TREE.length - 1); $$('li', tree).forEach((l, k) => l.setAttribute('aria-selected', k === cur)); tree.setAttribute('aria-activedescendant', 't' + cur); pieces.forEach(p => { p.want = 0; }); by[TREE[cur][0]].want = 1; if (speak) { tone(TREE[cur][1] * 2); $('#treeSay').textContent = cur === 3 ? 'Inside repeat 3 times.' : cur === 2 ? 'Holds one block. Right goes in.' : 'Top level.'; } }
+  tree.addEventListener('focus', () => { if (tree.getAttribute('aria-activedescendant') === null) pick(0); else pick(cur); });
+  tree.addEventListener('blur', () => { pieces.forEach(p => { p.want = 0; }); });
+  tree.addEventListener('keydown', e => { const to = { ArrowDown: cur + 1, ArrowUp: cur - 1, Home: 0, End: TREE.length - 1, ArrowRight: cur === 2 ? 3 : cur, ArrowLeft: TREE[cur][3] >= 0 ? TREE[cur][3] : cur }[e.key]; if (to === undefined) return; e.preventDefault(); pick(to); });
+  tree.addEventListener('click', e => { const l = e.target.closest('li'); if (l) pick(+l.id.slice(1)); });
+  $('#quiet').onclick = e => { const on = e.currentTarget.getAttribute('aria-pressed') !== 'true'; press(e.currentTarget, on); e.currentTarget.textContent = on ? 'Bring it all back' : 'Quiet the rest'; pieces.forEach(p => { p.wantDim = on && !['flower', 'dotB', 'arch', 'c'].includes(p.id) ? 1 : 0; }); by.flower.want = by.dotB.want = on ? .5 : 0; };
+  // red-green colour blindness (deuteranopia), applied to the paint of every block
+  function see(mode) { html.classList.toggle('lowvision', mode === 'low'); pieces.forEach(p => { const c = p.color; if (mode === 'colour') p.show.setRGB(.367 * c.r + .861 * c.g - .228 * c.b, .28 * c.r + .673 * c.g + .047 * c.b, -.012 * c.r + .043 * c.g + .969 * c.b); else p.show.copy(c); ['r', 'g', 'b'].forEach(k => { p.show[k] = clamp(p.show[k], 0, 1); }); }); }
+  $$('input[name=see]').forEach(r => r.addEventListener('change', () => see(r.value)));
+
+  /* ---- the opening: he wakes up as the lamp comes on ---- */
+  const wake = { light: calm ? 1 : 0, gather: calm ? 1 : 0 }; if (!calm) { Object.assign(face.mood, MOODS.asleep); gsap.timeline().to(wake, { gather: 1, duration: 1.9, ease: 'power2.out' }, .1).to(wake, { light: 1, duration: 1.8, ease: 'power2.inOut' }, .3).add(() => feel('neutral', 0), 1.5); }
+
+  /* ---- every frame ---- */
+  let last = performance.now(), blinkAt = 3000, stirAt = 9000, blink = 0; const tmp = new THREE.Vector3(), bgc = new THREE.Color();
+  function pose(p, T, out) { const i = clamp(Math.floor(T), 0, scenes.length - 1), j = Math.min(i + 1, scenes.length - 1), a = scenes[i].at[p.id], b = scenes[j].at[p.id], t = smooth(clamp((T - i) * 1.75 - p.order * .75, 0, 1)), arc = Math.sin(t * Math.PI), far = Math.hypot(a[0] - b[0], a[1] - b[1]) > .8; let r = (b[2] - a[2]) % 360; if (r > 180) r -= 360; if (r < -180) r += 360;
+    out.x = lerp(a[0], b[0], t); out.y = lerp(a[1], b[1], t) + arc * .5; out.z = lerp(a[3], b[3], t) * .62 + arc * 2.4; out.rz = (a[2] + r * t) * Math.PI / 180; out.rx = far && p.k % 2 ? t * Math.PI * 2 : 0; out.ry = far && !(p.k % 2) ? t * Math.PI * 2 : 0; if (t === 1) out.rx = out.ry = 0; out.look = t < .5 ? scenes[i].look : scenes[j].look; out.s = lerp(a[4] || 1, b[4] || 1, t);
+    const share = (scenes[i].ring ? 1 - t : 0) + (scenes[j].ring && j !== i ? t : 0); if (share > 0) { const g = ring.place(p.id), e = share; out.x = lerp(out.x, g.x, e); out.y = lerp(out.y, g.y, e); out.z = lerp(out.z, g.z, e); out.rz += g.turn * e; } return out; }
+  /* the orbit in "Me": in front of his chest, up past the ear and behind his head, tilted so it stays clear of the text */
+  const ring = { t: 0, x: 0, y: 0, z: 0, s: 1, ws: 1, wx: 0, wy: 0, w: 3, spot: {}, place(id) { const k = fig.vamsi.ring[id], a = k / 12 * Math.PI * 2 + this.t * .16, front = Math.sin(a), g = this.spot, on = id === 'dotA' || id === 'dotB' ? .34 : 0;
+    g.x = (this.x + Math.cos(a) * Math.min(2.1 * this.s, this.w * .41) - this.wx) / this.ws; g.y = (this.y - (front * 1.12 - Math.cos(a) * 1.15) * this.s - this.wy) / this.ws; g.z = (front * 2.5 * this.s + .35) / this.ws + on; g.turn = on ? 0 : Math.sin(this.t * .3 + k * 1.7) * .5; return g; } };
+  const P = {};
+  function frame(now) { requestAnimationFrame(frame); if (document.hidden || !html.classList.contains('stage')) { last = now; return; }
+    const dt = Math.min(.04, (now - last) / 1000); last = now; const t = now / 1000, v = view(), T = st.T, k = 1 - Math.exp(-dt * 7); ptr.idle += dt; ptr.speed *= Math.exp(-dt * 6);
+    // blocks: glide to their place in the figure, with a loose spring for anything the visitor does to them
+    const fi = clamp(Math.floor(T), 0, fits.length - 1), fa = fits[fi], fb = fits[Math.min(fi + 1, fits.length - 1)], ft = smooth(T - fi), ws = v.s * lerp(fa.s, fb.s, ft), wy = v.y - lerp(fa.y, fb.y, ft) * ws; world.scale.setScalar(ws); world.position.set(v.stack ? 0 : lerp(fa.dx, fb.dx, ft), wy, 0); if (!calm) { world.rotation.y = lerp(world.rotation.y, ptr.x * .2, k); world.rotation.x = lerp(world.rotation.x, -ptr.y * .1, k); }
+    const place = v.stack ? { s: Math.min(.95, v.w / 4.2, v.h / 8.6), y: v.h * .1 } : { s: 1.2, y: -.35 }; Object.assign(ring, { t: calm ? 1.2 : t, s: place.s, y: place.y, ws, wx: world.position.x, wy, w: v.w });
+    const at = scenes[Math.round(T)], over = drag ? drag.p : (T > .6 && !document.querySelector('.copy:hover') ? hit() : null); if (over !== hover) { hover = over; canvas.style.cursor = over ? 'grab' : ''; if (over) tone(over.k % 6); }
+    bgc.set(at.bg);
+    pieces.forEach(p => { pose(p, T, P); if (!(drag && drag.p === p)) { const damp = Math.exp(-dt * 5.2); if (calm) { p.off.copy(p.goal); p.vel.set(0, 0, 0); } else { p.vel.addScaledVector(p.off, -dt * 78).addScaledVector(p.goal, dt * 78); } p.vel.multiplyScalar(damp); p.off.addScaledVector(p.vel, dt); } p.rv.addScaledVector(p.rot, -dt * 70); p.rv.z += p.turn * dt * 70; p.rv.multiplyScalar(Math.exp(-dt * 5)); p.rot.addScaledVector(p.rv, dt);
+      p.lift = lerp(p.lift, Math.max(p.want * 1.5, hover === p && !drag ? .45 : 0), calm ? 1 : 1 - Math.exp(-dt * 13)); p.dim = lerp(p.dim, p.wantDim, calm ? 1 : k);
+      let lx = 0, ly = 0; if (P.look.includes(p.id)) { lx = clamp(ptr.x * 2.2, -1, 1) * .2; ly = clamp(ptr.y * 2.2, -1, 1) * .2; if (p.id === 'moon') { lx *= .6; ly *= .6; } }
+      const breathe = calm ? 0 : Math.sin(t * 1.3 + p.k * .7) * .018; p.m.position.set(P.x + p.off.x + lx, P.y + p.off.y + ly + breathe, P.z + p.off.z + p.lift + p.k * .011); p.m.rotation.set(P.rx + p.rot.x, P.ry + p.rot.y, P.rz + p.rot.z); p.m.scale.setScalar(P.s * (1 + p.lift * .05) * (1 - p.dim * .3)); p.m.visible = T > .03;
+      if (!calm && P.look.includes(p.id) && p.id !== 'moon') p.m.scale.y *= 1 - .88 * Math.max(0, 1 - Math.abs((t % 4.3) - 4.1) / .1);      // the robot blinks
+      if (!calm && p.id === 'orange' && at.key !== 'press') p.m.rotation.z += Math.sin(t * 1.7) * .045;
+      p.m.material.color.copy(p.show).lerp(bgc, p.dim * .8); });
+    // the face: in the opening, and again in "Me" with the blocks circling it
+    const g0 = clamp(1 - T / .62, 0, 1), g1 = clamp(1 - Math.abs(T - ME) / .5, 0, 1), isMe = g1 > g0, gather = Math.max(g0, g1) * wake.gather; faceOn = gather > .002; face.group.visible = faceOn;
+    if (faceOn) { const U = face.U;
+      face.group.scale.setScalar(place.s); face.group.position.set(0, place.y, 0);
+      const ink = here && !isMe ? 1 : 0; U.uCrop.value = v.stack ? 600 : 760; U.uPaper.value = isMe ? 0 : lerp(U.uPaper.value, ink, k); U.uBack.value.set(isMe ? fig.vamsi.bg : here ? at.bg : '#0B0D12'); U.uGrow.value = ink ? 1.6 : 1;
+      if (!calm && now > blinkAt) { blinkAt = now + 2600 + Math.random() * 3600; gsap.fromTo({ b: 0 }, { b: 0 }, { b: 1, duration: .085, yoyo: true, repeat: 1, onUpdate() { blink = this.targets()[0].b; }, onComplete() { blink = 0; } }); }
+      if (!calm && now > stirAt) { stirAt = now + 6500 + Math.random() * 6000; feel(['notice', 'warm', 'consider'][Math.random() * 3 | 0], 1500 + Math.random() * 1200); }
+      const near = Math.max(0, 1 - ptr.idle / 6), tx = lerp(Math.sin(t * .31) * .12, clamp(ptr.x * .34, -.3, .3), near), ty = lerp(0, clamp(-ptr.y * .16, -.16, .16), near) + face.mood.nod, slow = 1 - Math.exp(-dt * 3.2);
+      face.group.rotation.y = lerp(face.group.rotation.y, calm ? .1 : tx, slow); face.group.rotation.x = lerp(face.group.rotation.x, calm ? 0 : ty + Math.sin(t * .9) * .008, slow); face.group.rotation.z = lerp(face.group.rotation.z, face.mood.tilt, slow);
+      face.sync(calm ? 0 : near * clamp(ptr.x * 1.3 - face.group.rotation.y, -.9, .9), calm ? 0 : near * clamp(-ptr.y * 1.1, -.7, .7)); U.uLidL.value = Math.max(U.uLidL.value, blink); U.uLidR.value = Math.max(U.uLidR.value, blink);
+      U.uGather.value = gather; U.uLight.value = wake.light * (isMe ? 1.22 : 1); U.uTime.value = calm ? 0 : t; U.uTouch.value = calm ? 0 : clamp(ptr.speed * .3, 0, .2) + ptr.touch;
+      tmp.set(clamp(ptr.x * v.w * .42, -4.2, 4.2), Math.max(1.4, ptr.y * v.h * .3 + 2.2), 5); if (ptr.idle > 5 && !calm) tmp.set(-1 + Math.sin(t * .4) * 2.6, 2.6 + Math.cos(t * .3) * .7, 5); lamp.lerp(tmp, 1 - Math.exp(-dt * 4)); U.uLamp.value.copy(lamp);
+ }
+    renderer.render(scene, camera); }
+
+  stage = { refresh(now) { ScrollTrigger.refresh(); measure(); here = -1; update(now); }, st, face, pieces, feel }; window.__stage = stage;
+  await document.fonts.ready; fitWords(); measure(); update(true); requestAnimationFrame(frame);
+  if (location.hash) { const i = chapters.findIndex(c => '#' + c.id === location.hash); if (i > 0) { scrollTo({ top: centers[i] - innerHeight / 2, behavior: 'instant' }); update(true); } }
+}
+start().catch(e => { console.error(e); html.classList.remove('stage'); paint(fig.read); });

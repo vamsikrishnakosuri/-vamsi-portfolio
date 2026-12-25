@@ -1,2 +1,3 @@
 import { defineConfig } from 'vite'
-export default defineConfig({ build: { outDir: 'dist' } })
+// two pages: the live site, and the blocks redesign at /blocks/
+export default defineConfig({ build: { outDir: 'dist', rollupOptions: { input: ['index.html', 'blocks/index.html'] } } })

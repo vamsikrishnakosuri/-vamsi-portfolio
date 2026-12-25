@@ -1,0 +1,11 @@
+/* The questions visitors can start with. These answers are written by hand and need no AI model, so they always work and cost nothing. */
+export const ANSWERS = [
+  { id: 'ai', ask: 'What do you do with AI?', say: "I design AI that adapts to the person using it. My dissertation is on AI that adjusts block-based programming to each neurodivergent learner. I also built AI-AC, a Chrome extension that uses AI vision to find what shuts people out of a website." },
+  { id: 'how', ask: 'How do you work?', say: "With people first. I use co-design, surveys, interviews and usability testing to learn what someone needs. Then I build it, and test it with them. AI goes in only where it genuinely helps." },
+  { id: 'next', ask: 'What are you looking for?', say: "I'm looking for summer 2027 internships in AI, human-computer interaction, product design, UX research and accessibility. I can relocate anywhere in the United States, and I graduate in December 2027. I'm also happy to hear from research collaborators. Just send me an email." },
+  { id: 'who', ask: 'Who are you?', say: "Hi, I'm Vamsi. I'm a PhD candidate at the University of North Texas, working on AI and human-computer interaction. I make programming tools for the people software usually leaves out." },
+  { id: 'blind', ask: 'How do blind people code with blocks?', say: "By ear, and with the keyboard. In our lab we added keyboard navigation and screen reader support to Google's Blockly. I designed sounds that change as you go deeper into the code, so you can hear where you are." },
+  { id: 'aiac', ask: 'What is AI-AC?', say: "It's a Chrome extension I built and published. It checks any website and gives a separate score for each disability profile, instead of one long list of errors. You can also turn on an AI vision pass, which catches things like text hidden inside images." },
+  { id: 'phd', ask: 'What is your dissertation about?', say: "It's about AI that adapts block-based programming to each neurodivergent learner. I'm designing it with the people it's for. It isn't published yet, so I can't share the details here, but you can always email me." },
+  { id: 'real', ask: 'Is this really you?', say: "Not live. This is an AI version of me. Some answers I prepared ahead, and the rest are written by AI from facts about my work. To reach the real me, send an email." },
+];
