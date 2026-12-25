@@ -6,7 +6,6 @@ import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { PIECES, FIGURES, toPath } from './pieces.js';
 import { makeFace, MOODS } from './face.js';
-import { ANSWERS, findAnswer } from './answers.js';
 import portraitUrl from './portrait.jpg';
 gsap.registerPlugin(ScrollTrigger);
 
@@ -15,6 +14,12 @@ const html = document.documentElement, clamp = (v, a, b) => Math.max(a, Math.min
 const chapters = $$('.ch'), fig = Object.fromEntries(FIGURES.map(f => [f.key, f]));
 const FACE = { key: 'face', bg: '#0B0D12', wc: '#262B3A', ink: '#F7F4EC', look: [], at: Object.fromEntries(PIECES.map((p, k) => [p.id, [Math.cos(k * 2.4) * 13, Math.sin(k * 2.4) * 9, k * 70, -2]])) };
 const scenes = chapters.map(c => fig[c.dataset.key] || FACE), ME = scenes.findIndex(s => s.key === 'vamsi');
+const SKILLS = {   // on = which block carries which skill; blocks of one group sit a third of the circle apart
+  research: { name: 'Research', say: 'I find out what people really need: co-design, surveys, interviews, usability studies and statistics.', on: { long: 'Co-design', petal: 'Interviews', moon: 'Usability studies' } },
+  design: { name: 'Design', say: 'I sketch it and test it before I build it: Figma, prototypes and interaction design.', on: { flower: 'Figma', c: 'Interaction design', short: 'Prototypes' } },
+  build: { name: 'Build', say: 'I ship software that works: JavaScript, Python, C#, React and Chrome extensions.', on: { loop: 'Python', pill: 'C#', arch: 'JavaScript' } },
+  include: { name: 'Include', say: 'I make sure it works for everyone: WCAG 2.2, screen readers, keyboard use and audio interfaces.', on: { orange: 'WCAG 2.2', butter: 'Screen readers', sun: 'Audio interfaces' } } };
+$('#skillList').innerHTML = Object.values(SKILLS).map(g => `<li><b>${g.name}.</b> ${g.say}</li>`).join('');
 let calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /* ---- flat figures: the menu, and the pictures of the plain page ---- */
@@ -93,21 +98,10 @@ async function start() {
   /* small, human changes only: he settles back to a calm face each time */
   let calmAt = 0; function feel(name, hold = 1600) { gsap.killTweensOf(face.mood); clearTimeout(calmAt); gsap.to(face.mood, { ...MOODS[name], duration: calm ? .01 : .9, ease: 'sine.inOut' }); if (hold) calmAt = setTimeout(() => feel('neutral', 0), hold); }
 
-  /* ---- talk to AI me: he looks at the question, a slice of light passes through his face, and the answer appears as text. The face never pretends to speak ---- */
-  const talk = $('#talk'), reply = $('#reply'), whole = $('#replyText'), q = $('#q'), log = []; let asking = 0;
-  function show(text) { whole.textContent = text; reply.textContent = text; reply.scrollTop = 0; if (!calm) gsap.fromTo(reply, { opacity: 0, y: 8 }, { opacity: 1, y: 0, duration: .6, ease: 'power2.out' }); }
+  /* ---- when someone asks a question in the chat, he thinks along: a thin slice of light passes through his face ---- */
   function scan(on) { const u = face.U; gsap.killTweensOf([u.uScan, u.uScanOn]); if (calm) { u.uScanOn.value = 0; return; } if (on === 'wait') { gsap.fromTo(u.uScan, { value: 0 }, { value: 1, duration: 1.7, ease: 'sine.inOut', repeat: -1, yoyo: true }); gsap.to(u.uScanOn, { value: 1, duration: .3 }); }
     else if (on) { gsap.fromTo(u.uScan, { value: 0 }, { value: 1, duration: 1.5, ease: 'sine.inOut' }); gsap.fromTo(u.uScanOn, { value: 1 }, { value: 0, duration: .5, delay: 1.1, ease: 'sine.in' }); } else gsap.to(u.uScanOn, { value: 0, duration: .5 }); }
-  async function ask(text, prepared) { const mine = ++asking; talk.classList.add('spoken'); log.push({ role: 'user', content: text }); if (prepared) { log.push({ role: 'assistant', content: prepared }); show(prepared); scan(true); feel('notice', 1600); return; }
-    show('Let me think.'); scan('wait'); feel('consider', 0); let out = '';
-    try { const r = await fetch('/api/chat', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ as: 'me', messages: log.slice(-8) }), signal: AbortSignal.timeout(20000) }); out = r.ok ? (await r.json()).reply : ''; } catch (e) { out = ''; }
-    if (mine !== asking) return; scan(false); feel('neutral', 0); if (out) log.push({ role: 'assistant', content: out }); else log.pop();
-    show(out || findAnswer(text, true)?.say || "I can't reach that answer right now. Try one of the questions below, or email the real me from the last page."); }
-  // three questions at a time: the one you ask makes room for the next
-  const queue = ANSWERS.filter(a => a.start); $$('[data-ask]').forEach(b => { let a = queue.shift(); const set = () => { b.textContent = a.ask; }; set(); b.onclick = () => { const mine = a; queue.push(a); a = queue.shift(); set(); ask(mine.ask, mine.say); }; });
-  $('#ask').addEventListener('submit', e => { e.preventDefault(); const text = q.value.trim(); if (!text) { q.focus(); return; } q.value = ''; ask(text, findAnswer(text)?.say); });
-  q.addEventListener('focus', () => feel('notice', 1400));
-  new ResizeObserver(() => html.style.setProperty('--talk', talk.offsetHeight + 'px')).observe(talk);
+  document.addEventListener('ai', e => { if (e.detail === 'wait') { scan('wait'); feel('consider', 0); } else if (e.detail === 'answer') { scan(true); feel('notice', 1600); } else { scan(false); feel('neutral', 0); } });
 
   /* ---- where we are in the story: T runs 0, 1, 2 ... one whole number per chapter, resting on each ---- */
   const st = { T: 0 }; let centers = [], here = -1, goal = 0;
@@ -138,7 +132,7 @@ async function start() {
   addEventListener('pointerup', () => { if (drag) { drag.p.rv.set(0, 0, (Math.random() - .5) * 9); drag = null; } });
 
   /* ---- chapter toys ---- */
-  function leave() { pieces.forEach(p => { p.want = 0; p.wantDim = 0; }); unsort(); clearTimers(); press($('#quiet'), false); $('#quiet').textContent = 'Quiet the rest'; see('typical'); const r = $('input[value=typical]'); if (r) r.checked = true; }
+  function leave() { pieces.forEach(p => { p.want = 0; p.wantDim = 0; }); unsort(); clearTimers(); press($('#quiet'), false); $('#quiet').textContent = 'Quiet the rest'; see('typical'); const r = $('input[value=typical]'); if (r) r.checked = true; if (here === ME) skill(shown, true); }
   /* think: a one-number model. It measures how much of each outline curves, turns that into a confidence, and leaves the rest to you */
   const seen = Object.fromEntries(pieces.map((p, k) => { const s = outline(PIECES[k]).getPoints(40), n = s.length; let all = 0, curved = 0;
     s.forEach((b, i) => { const a = s[(i + n - 1) % n], c = s[(i + 1) % n], l1 = b.distanceTo(a), l2 = c.distanceTo(b); if (l1 < 1e-6 || l2 < 1e-6) return; let t = Math.abs(Math.atan2(c.y - b.y, c.x - b.x) - Math.atan2(b.y - a.y, b.x - a.x)); if (t > Math.PI) t = Math.PI * 2 - t; all += l2; if (t > .005 && t < .35 && l1 < .25 && l2 < .25 && t / l2 < 5) curved += l2; });
@@ -153,6 +147,10 @@ async function start() {
   $('#sort').onclick = () => { sort(); tone(2); const b = $('#call button'); if (!$('#call').hidden) b.focus({ preventScroll: true }); else $('#sure').focus({ preventScroll: true }); };
   $('#sure').addEventListener('input', e => { const v = e.target.value; $('#sureOut').textContent = v + '%'; e.target.setAttribute('aria-valuetext', v + ' percent'); Object.keys(mine).forEach(k => delete mine[k]); sort(); });
   $$('[data-call]').forEach(b => { b.onclick = () => { const p = pieces.find(x => x.want > .5); if (!p) return; mine[p.id] = +b.dataset.call; tone(b.dataset.call === '1' ? 5 : 1); sort(); if ($('#call').hidden) $('#sure').focus({ preventScroll: true }); }; });
+  /* me: every block around the photo is one skill. Choosing a group brings its three forward and names them */
+  const tags = $('#tags'), TAG = {}; Object.values(SKILLS).forEach(g => Object.entries(g.on).forEach(([id, name]) => { const b = document.createElement('b'); b.textContent = name; tags.append(b); TAG[id] = { el: b, x: 0 }; }));
+  let shown = 'research'; function skill(name, quiet) { shown = name; const g = SKILLS[name]; pieces.forEach(p => { const id = p.id === 'dotA' ? 'moon' : p.id === 'dotB' ? 'flower' : p.id, on = id in g.on; p.want = on ? .55 : 0; p.wantDim = on ? 0 : .42; }); $('#skillSay').textContent = g.say; if (!quiet) tone(Object.keys(SKILLS).indexOf(name)); }
+  $$('input[name=skill]').forEach(r => r.addEventListener('change', () => skill(r.value)));
   let timers = []; const clearTimers = () => { timers.forEach(clearTimeout); timers = []; };
   $('#knock').onclick = () => { tone(0); pieces.forEach(p => { p.vel.set((Math.random() - .5) * 26, 5 + Math.random() * 15, (Math.random() - .1) * 9); p.rv.set((Math.random() - .5) * 16, (Math.random() - .5) * 16, (Math.random() - .5) * 22); }); };
   const PROGRAM = [['long', 0, 'when run is clicked'], ['orange', 1, 'repeat 3 times'], ['butter', 2, 'if the sensor is on'], ['short', 3, 'say hello'], ['pill', 2, 'end if'], ['c', 1, 'end repeat']];
@@ -188,7 +186,7 @@ async function start() {
     const dt = Math.min(.04, (now - last) / 1000); last = now; const t = now / 1000, v = view(), T = st.T, k = 1 - Math.exp(-dt * 7); ptr.idle += dt; ptr.speed *= Math.exp(-dt * 6);
     // blocks: glide to their place in the figure, with a loose spring for anything the visitor does to them
     const fi = clamp(Math.floor(T), 0, fits.length - 1), fa = fits[fi], fb = fits[Math.min(fi + 1, fits.length - 1)], ft = smooth(T - fi), ws = v.s * lerp(fa.s, fb.s, ft), wy = v.y - lerp(fa.y, fb.y, ft) * ws; world.scale.setScalar(ws); world.position.set(v.stack ? 0 : lerp(fa.dx, fb.dx, ft), wy, 0); if (!calm) { world.rotation.y = lerp(world.rotation.y, ptr.x * .2, k); world.rotation.x = lerp(world.rotation.x, -ptr.y * .1, k); }
-    const place = v.stack ? { s: Math.min(.95, v.w / 4.2, v.h / 8.6), y: v.h * .1 } : { s: 1.2, y: -.35 }; const R = v.stack ? Math.min(1.7, v.w * .28, v.h * .165) : 1.62; Object.assign(ring, { t: calm ? 1.2 : t, r: R, x: v.stack ? 0 : -.4, y: v.stack ? v.h * .14 : .3, ws, wx: world.position.x, wy });
+    const place = v.stack ? { s: Math.min(.95, v.w / 4.2, v.h / 8.6), y: v.h * .1 } : { s: 1.2, y: -.35 }; const R = v.stack ? Math.min(1.7, v.w * .28, v.h * .165) : 1.62; Object.assign(ring, { t: calm ? 1.2 : t, r: R, x: v.stack ? 0 : -.75, y: v.stack ? v.h * .14 : .3, ws, wx: world.position.x, wy });
     const near2 = clamp(1 - Math.abs(T - ME) / .6, 0, 1), pop = smooth(near2); disc.visible = pop > .002; disc.position.set(ring.x, ring.y, -.1); disc.scale.setScalar(Math.max(.001, R * pop)); if (!calm) { disc.rotation.y = lerp(disc.rotation.y, ptr.x * .3, k); disc.rotation.x = lerp(disc.rotation.x, -ptr.y * .18, k); }
     const at = scenes[Math.round(T)], over = drag ? drag.p : (T > .6 && !document.querySelector('.copy:hover') ? hit() : null); if (over !== hover) { hover = over; canvas.style.cursor = over ? 'grab' : ''; if (over) tone(over.k % 6); }
     bgc.set(at.bg);
@@ -199,6 +197,9 @@ async function start() {
       if (!calm && P.look.includes(p.id) && p.id !== 'moon') p.m.scale.y *= 1 - .88 * Math.max(0, 1 - Math.abs((t % 4.3) - 4.1) / .1);      // the robot blinks
       if (!calm && p.id === 'orange' && at.key !== 'press') p.m.rotation.z += Math.sin(t * 1.7) * .045;
       p.m.material.color.copy(p.show).lerp(bgc, p.dim * .8); });
+    // the names of the skills ride along with their blocks, clear of the header and the text
+    const named = here === ME && Math.abs(T - ME) < .12, text = named && chapters[ME].querySelector('.copy').getBoundingClientRect(); Object.entries(TAG).forEach(([id, g]) => { const on = named && (id in SKILLS[shown].on || (hover && (hover.id === id || (hover.id === 'dotA' && id === 'moon') || (hover.id === 'dotB' && id === 'flower')))); g.el.classList.toggle('on', !!on); if (!on) return;
+      by[id].m.getWorldPosition(tmp); const dx = tmp.x - ring.x, dy = tmp.y - ring.y, l = Math.hypot(dx, dy) || 1; tmp.x += dx / l * ring.r * .42; tmp.y += dy / l * ring.r * .4; tmp.project(camera); const half = g.el.offsetWidth / 2 + 8, x = clamp((tmp.x * .5 + .5) * innerWidth, half, (v.stack ? innerWidth : text.left - 6) - half), y = clamp((-tmp.y * .5 + .5) * innerHeight, 82, v.stack ? text.top - 24 : innerHeight - 100); g.el.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px) translate(-50%, -50%)`; });
     // the face of zeros and ones: only in the opening
     const gather = clamp(1 - T / .62, 0, 1) * wake.gather; faceOn = gather > .002; face.group.visible = faceOn;
     if (faceOn) { const U = face.U;

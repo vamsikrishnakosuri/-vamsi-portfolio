@@ -29,15 +29,6 @@
     <p class="lead">I design AI and programming tools for the people software usually leaves out.</p>
     <p>PhD candidate in AI and human-computer interaction, University of North Texas.</p>
   </div>
-  <div class="copy right talk" id="talk">
-    <h2 class="lead" id="aiMe">Meet AI me.</h2>
-    <p id="reply" aria-hidden="true">Ask about my work. I'm an AI version of Vamsi, and I answer from facts about him.</p>
-    <p class="hush" id="replyText" role="status">Ask about my work. I'm an AI version of Vamsi, and I answer from facts about him.</p>
-    <div class="asks" role="group" aria-label="Questions to start with">
-      <button type="button" data-ask="ai">What do you do with AI?</button><button type="button" data-ask="how">How do you work?</button><button type="button" data-ask="next">What are you looking for?</button>
-    </div>
-    <form id="ask"><label class="hush" for="q">Ask AI me a question</label><input id="q" name="q" type="text" maxlength="300" autocomplete="off" placeholder="Ask me anything"><button type="submit" class="act">Ask</button></form>
-  </div>
 </section>
 
 <section class="ch" id="build" data-key="hello">
@@ -137,8 +128,12 @@
   <img class="photo" src="./portrait.jpg" width="580" height="580" alt="Vamsi smiling, in a dark blazer and white shirt.">
   <div class="copy right">
     <p class="lead">From Visakhapatnam, India. Now in Texas.</p>
-    <p>Fourth-year PhD candidate with Dr. Stephanie Ludi in the DiscoverABILITY Lab. I move between research with people and shipping real software. I speak Telugu and English.</p>
-    <p class="fine">Co-design, usability studies, qualitative analysis, human-centred AI. JavaScript, Python, C#. Figma, WCAG 2.2, screen readers.</p>
+    <p>Fourth-year PhD candidate with Dr. Stephanie Ludi in the DiscoverABILITY Lab. I speak Telugu and English.</p>
+    <fieldset class="see" id="skills"><legend class="hush">My skills, on the blocks around the photo</legend>
+      <label><input type="radio" name="skill" value="research" checked><span>Research</span></label><label><input type="radio" name="skill" value="design"><span>Design</span></label><label><input type="radio" name="skill" value="build"><span>Build</span></label><label><input type="radio" name="skill" value="include"><span>Include</span></label>
+    </fieldset>
+    <p class="say" id="skillSay" role="status"></p>
+    <ul class="skills" id="skillList"></ul>
   </div>
 </section>
 
@@ -154,6 +149,16 @@
 </main>
 
 <nav class="rail" id="rail" aria-label="Chapters"></nav>
+<div id="tags" aria-hidden="true"></div>
+
+<button type="button" class="orb" id="orb" aria-expanded="false" aria-controls="chat"><canvas width="68" height="68" aria-hidden="true"></canvas><span>Ask me anything</span></button>
+<section class="chat" id="chat" role="dialog" aria-labelledby="chatT" hidden>
+  <header><div><h2 id="chatT">Ask about my work</h2><p>AI answers for me, from facts about my work.</p></div><button type="button" id="chatX" aria-label="Close chat"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></header>
+  <div class="msgs" id="msgs" role="log" aria-live="polite" tabindex="0" aria-label="Conversation"></div>
+  <div class="asks" id="asks" role="group" aria-label="Questions to start with"></div>
+  <form id="ask"><label class="hush" for="q">Your question</label><input id="q" type="text" maxlength="300" autocomplete="off" placeholder="Type a question"><button type="submit" class="act">Ask</button></form>
+</section>
+<script type="module" src="./chat.js"></script>
 <script type="module" src="./main.js"></script>
 </body>
 </html>
