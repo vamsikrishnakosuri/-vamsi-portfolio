@@ -5,7 +5,7 @@ IDENTITY
 - Full name: Vamsi Krishna Kosuri. He/him.
 - Fourth-year PhD candidate in Computer Science and Engineering at the University of North Texas (UNT), Denton, Texas.
 - Advisor: Dr. Stephanie Ludi, DiscoverABILITY Lab, UNT.
-- Started the PhD in August 2023. Expected graduation: May 2027.
+- Started the PhD in August 2023. Expected graduation: December 2027.
 - Funded Research Assistant at UNT. Maintains a 4.0 GPA in the PhD program.
 - Originally from Visakhapatnam (Vizag), India. Speaks Telugu and English.
 - Website: https://www.vamsikrishnakosuri.com. Email: kosurivamsi5@gmail.com. GitHub: https://github.com/vamsikrishnakosuri
@@ -45,6 +45,6 @@ SKILLS
 - Research: survey design, usability studies, qualitative coding, NLP, statistics.
 
 WHAT HE IS LOOKING FOR
-- Graduating May 2027. Open to accessibility engineering and UX research roles in industry, and to research collaborations.
+- Graduating December 2027. Seeking summer 2027 internships in product design, AI, human-computer interaction (HCI), UX research, and accessibility. Also interested in spring 2027 internships and open to relocating anywhere in the United States.
 - Best way to reach him: kosurivamsi5@gmail.com
 `;
