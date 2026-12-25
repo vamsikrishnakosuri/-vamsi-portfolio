@@ -80,8 +80,8 @@ export const FIGURES = [
   { key: 'teach', word: 'TEACH', name: 'The robot in a hat, pointing at a program on the board', bg: '#FFDD7A', wc: '#B93104', ink: '#17191F', look: ['dotA', 'dotB'], at: {
     arch: [-1.9, -3, 0, 0], loop: [-1.9, -3, 0, -1], butter: [-1.9, -1.15, 0, 0], long: [-1.9, -.45, 0, 0], pill: [-1.9, -.47, 0, 1], moon: [-2.68, .52, 0, 0], dotA: [-2.68, .52, 0, 1], flower: [-1.08, .66, 0, 0], dotB: [-1.08, .66, 0, 1],
     short: [-1.95, 1.65, 0, 0], sun: [-1.95, 2.0, 90, 0], petal: [-1.95, 2.0, 0, 0], orange: [.45, -.15, 34, 0], c: [2.6, 1.2, 0, 0] } },
-  /* here the blocks circle his head like moons; ring gives each its place on the way round */
-  { key: 'vamsi', word: 'VAMSI', name: 'The blocks circling his head like small moons', bg: '#0A0F2C', wc: '#2B46F0', ink: '#F7F4EC', look: [], ring: { long: 0, flower: 1, loop: 2, orange: 3, petal: 4, c: 5, pill: 6, butter: 7, moon: 8, short: 9, arch: 10, sun: 11, dotA: 8, dotB: 1 }, at: {
+  /* here the blocks travel around his photo; ring gives each its place on the way round */
+  { key: 'vamsi', word: 'VAMSI', name: 'The blocks travelling around his photo', bg: '#D6CCF8', wc: '#3B1FA8', ink: '#17191F', look: [], ring: { long: 0, flower: 1, loop: 2, orange: 3, petal: 4, c: 5, pill: 6, butter: 7, moon: 8, short: 9, arch: 10, sun: 11, dotA: 8, dotB: 1 }, at: {
     long: [3.3, -0.0, 0, 0, .5], flower: [2.86, -0.85, 0, 0, .5], loop: [1.65, -1.47, 0, 0, .5], orange: [0.0, -1.7, 0, 0, .5], petal: [-1.65, -1.47, 0, 0, .5], c: [-2.86, -0.85, 0, 0, .5], pill: [-3.3, -0.0, 0, 0, .5], butter: [-2.86, 0.85, 0, 0, .5], moon: [-1.65, 1.47, 0, 0, .5], short: [-0.0, 1.7, 0, 0, .5], arch: [1.65, 1.47, 0, 0, .5], sun: [2.86, 0.85, 0, 0, .5], dotA: [-1.65, 1.47, 0, 1, .5], dotB: [2.86, -0.85, 0, 1, .5] } },
   { key: 'write', word: 'WRITE', name: 'The robot writing with a giant pencil', bg: '#A9DCC6', wc: '#0B5A3C', ink: '#17191F', look: ['dotA', 'dotB'], at: {
     arch: [-1.5, -3, 0, 0], loop: [-3.15, 1.0, 90, 0], c: [-1.5, -.45, 0, 0], long: [-1.5, .95, 0, 0], pill: [-1.5, .93, 0, 1], moon: [-2.28, 1.92, 0, 0], dotA: [-2.28, 1.92, 0, 1], flower: [-.68, 2.06, 0, 0], dotB: [-.68, 2.06, 0, 1],

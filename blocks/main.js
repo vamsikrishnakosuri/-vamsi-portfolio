@@ -6,7 +6,8 @@ import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { PIECES, FIGURES, toPath } from './pieces.js';
 import { makeFace, MOODS } from './face.js';
-import { ANSWERS } from './answers.js';
+import { ANSWERS, findAnswer } from './answers.js';
+import portraitUrl from './portrait.jpg';
 gsap.registerPlugin(ScrollTrigger);
 
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -101,10 +102,10 @@ async function start() {
     show('Let me think.'); scan('wait'); feel('consider', 0); let out = '';
     try { const r = await fetch('/api/chat', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ as: 'me', messages: log.slice(-8) }), signal: AbortSignal.timeout(20000) }); out = r.ok ? (await r.json()).reply : ''; } catch (e) { out = ''; }
     if (mine !== asking) return; scan(false); feel('neutral', 0); if (out) log.push({ role: 'assistant', content: out }); else log.pop();
-    show(out || "I can't reach that answer right now. Try one of the questions below, or email the real me from the last page."); }
+    show(out || findAnswer(text, true)?.say || "I can't reach that answer right now. Try one of the questions below, or email the real me from the last page."); }
   // three questions at a time: the one you ask makes room for the next
-  const queue = [...ANSWERS]; $$('[data-ask]').forEach(b => { let a = queue.shift(); const set = () => { b.textContent = a.ask; }; set(); b.onclick = () => { const mine = a; queue.push(a); a = queue.shift(); set(); ask(mine.ask, mine.say); }; });
-  $('#ask').addEventListener('submit', e => { e.preventDefault(); const text = q.value.trim(); if (!text) { q.focus(); return; } q.value = ''; ask(text); });
+  const queue = ANSWERS.filter(a => a.start); $$('[data-ask]').forEach(b => { let a = queue.shift(); const set = () => { b.textContent = a.ask; }; set(); b.onclick = () => { const mine = a; queue.push(a); a = queue.shift(); set(); ask(mine.ask, mine.say); }; });
+  $('#ask').addEventListener('submit', e => { e.preventDefault(); const text = q.value.trim(); if (!text) { q.focus(); return; } q.value = ''; ask(text, findAnswer(text)?.say); });
   q.addEventListener('focus', () => feel('notice', 1400));
   new ResizeObserver(() => html.style.setProperty('--talk', talk.offsetHeight + 'px')).observe(talk);
 
@@ -175,16 +176,20 @@ async function start() {
   let last = performance.now(), blinkAt = 3000, stirAt = 9000, blink = 0; const tmp = new THREE.Vector3(), bgc = new THREE.Color();
   function pose(p, T, out) { const i = clamp(Math.floor(T), 0, scenes.length - 1), j = Math.min(i + 1, scenes.length - 1), a = scenes[i].at[p.id], b = scenes[j].at[p.id], t = smooth(clamp((T - i) * 1.75 - p.order * .75, 0, 1)), arc = Math.sin(t * Math.PI), far = Math.hypot(a[0] - b[0], a[1] - b[1]) > .8; let r = (b[2] - a[2]) % 360; if (r > 180) r -= 360; if (r < -180) r += 360;
     out.x = lerp(a[0], b[0], t); out.y = lerp(a[1], b[1], t) + arc * .5; out.z = lerp(a[3], b[3], t) * .62 + arc * 2.4; out.rz = (a[2] + r * t) * Math.PI / 180; out.rx = far && p.k % 2 ? t * Math.PI * 2 : 0; out.ry = far && !(p.k % 2) ? t * Math.PI * 2 : 0; if (t === 1) out.rx = out.ry = 0; out.look = t < .5 ? scenes[i].look : scenes[j].look; out.s = lerp(a[4] || 1, b[4] || 1, t);
-    const share = (scenes[i].ring ? 1 - t : 0) + (scenes[j].ring && j !== i ? t : 0); if (share > 0) { const g = ring.place(p.id), e = share; out.x = lerp(out.x, g.x, e); out.y = lerp(out.y, g.y, e); out.z = lerp(out.z, g.z, e); out.rz += g.turn * e; } return out; }
-  /* the orbit in "Me": in front of his chest, up past the ear and behind his head, tilted so it stays clear of the text */
-  const ring = { t: 0, x: 0, y: 0, z: 0, s: 1, ws: 1, wx: 0, wy: 0, w: 3, spot: {}, place(id) { const k = fig.vamsi.ring[id], a = k / 12 * Math.PI * 2 + this.t * .16, front = Math.sin(a), g = this.spot, on = id === 'dotA' || id === 'dotB' ? .34 : 0;
-    g.x = (this.x + Math.cos(a) * Math.min(2.1 * this.s, this.w * .41) - this.wx) / this.ws; g.y = (this.y - (front * 1.12 - Math.cos(a) * 1.15) * this.s - this.wy) / this.ws; g.z = (front * 2.5 * this.s + .35) / this.ws + on; g.turn = on ? 0 : Math.sin(this.t * .3 + k * 1.7) * .5; return g; } };
+    const share = (scenes[i].ring ? 1 - t : 0) + (scenes[j].ring && j !== i ? t : 0); if (share > 0) { const g = ring.place(p.id), e = share; out.x = lerp(out.x, g.x, e); out.y = lerp(out.y, g.y, e); out.z = lerp(out.z, g.z, e); out.rz = lerp(out.rz, g.turn, e); out.s = lerp(out.s, g.s, e); } return out; }
+  /* "Me": his real photo on a white disc, with the blocks travelling around its edge */
+  const disc = new THREE.Group(), pic = new THREE.TextureLoader().load(portraitUrl); pic.colorSpace = THREE.SRGBColorSpace; pic.anisotropy = 8;
+  const coin = new THREE.Mesh(new THREE.CylinderGeometry(1.07, 1.07, .14, 96), new THREE.MeshPhysicalMaterial({ color: '#fff', roughness: .5 })); coin.rotation.x = Math.PI / 2; coin.castShadow = true;
+  const white = new THREE.Mesh(new THREE.CircleGeometry(1.07, 96), new THREE.MeshBasicMaterial({ color: '#fff', toneMapped: false })), photo = new THREE.Mesh(new THREE.CircleGeometry(1, 96), new THREE.MeshBasicMaterial({ map: pic, toneMapped: false })); white.position.z = .072; photo.position.z = .076; disc.add(coin, white, photo); scene.add(disc);
+  const ring = { t: 0, x: 0, y: 0, r: 1, ws: 1, wx: 0, wy: 0, spot: {}, place(id) { const k = fig.vamsi.ring[id], a = k / 12 * Math.PI * 2 + this.t * .13, g = this.spot, on = id === 'dotA' || id === 'dotB' ? .34 * this.r * .25 : 0, out = this.r * 1.47;
+    g.x = (this.x + Math.cos(a) * out - this.wx) / this.ws; g.y = (this.y + Math.sin(a) * out - this.wy) / this.ws; g.z = (Math.sin(this.t * .7 + k * 1.9) * .16 * this.r + on) / this.ws; g.turn = a - Math.PI / 2; g.s = this.r * .235 / this.ws; return g; } };
   const P = {};
   function frame(now) { requestAnimationFrame(frame); if (document.hidden || !html.classList.contains('stage')) { last = now; return; }
     const dt = Math.min(.04, (now - last) / 1000); last = now; const t = now / 1000, v = view(), T = st.T, k = 1 - Math.exp(-dt * 7); ptr.idle += dt; ptr.speed *= Math.exp(-dt * 6);
     // blocks: glide to their place in the figure, with a loose spring for anything the visitor does to them
     const fi = clamp(Math.floor(T), 0, fits.length - 1), fa = fits[fi], fb = fits[Math.min(fi + 1, fits.length - 1)], ft = smooth(T - fi), ws = v.s * lerp(fa.s, fb.s, ft), wy = v.y - lerp(fa.y, fb.y, ft) * ws; world.scale.setScalar(ws); world.position.set(v.stack ? 0 : lerp(fa.dx, fb.dx, ft), wy, 0); if (!calm) { world.rotation.y = lerp(world.rotation.y, ptr.x * .2, k); world.rotation.x = lerp(world.rotation.x, -ptr.y * .1, k); }
-    const place = v.stack ? { s: Math.min(.95, v.w / 4.2, v.h / 8.6), y: v.h * .1 } : { s: 1.2, y: -.35 }; Object.assign(ring, { t: calm ? 1.2 : t, s: place.s, y: place.y, ws, wx: world.position.x, wy, w: v.w });
+    const place = v.stack ? { s: Math.min(.95, v.w / 4.2, v.h / 8.6), y: v.h * .1 } : { s: 1.2, y: -.35 }; const R = v.stack ? Math.min(1.7, v.w * .28, v.h * .165) : 1.62; Object.assign(ring, { t: calm ? 1.2 : t, r: R, x: v.stack ? 0 : -.4, y: v.stack ? v.h * .14 : .3, ws, wx: world.position.x, wy });
+    const near2 = clamp(1 - Math.abs(T - ME) / .6, 0, 1), pop = smooth(near2); disc.visible = pop > .002; disc.position.set(ring.x, ring.y, -.1); disc.scale.setScalar(Math.max(.001, R * pop)); if (!calm) { disc.rotation.y = lerp(disc.rotation.y, ptr.x * .3, k); disc.rotation.x = lerp(disc.rotation.x, -ptr.y * .18, k); }
     const at = scenes[Math.round(T)], over = drag ? drag.p : (T > .6 && !document.querySelector('.copy:hover') ? hit() : null); if (over !== hover) { hover = over; canvas.style.cursor = over ? 'grab' : ''; if (over) tone(over.k % 6); }
     bgc.set(at.bg);
     pieces.forEach(p => { pose(p, T, P); if (!(drag && drag.p === p)) { const damp = Math.exp(-dt * 5.2); if (calm) { p.off.copy(p.goal); p.vel.set(0, 0, 0); } else { p.vel.addScaledVector(p.off, -dt * 78).addScaledVector(p.goal, dt * 78); } p.vel.multiplyScalar(damp); p.off.addScaledVector(p.vel, dt); } p.rv.addScaledVector(p.rot, -dt * 70); p.rv.z += p.turn * dt * 70; p.rv.multiplyScalar(Math.exp(-dt * 5)); p.rot.addScaledVector(p.rv, dt);
@@ -194,17 +199,17 @@ async function start() {
       if (!calm && P.look.includes(p.id) && p.id !== 'moon') p.m.scale.y *= 1 - .88 * Math.max(0, 1 - Math.abs((t % 4.3) - 4.1) / .1);      // the robot blinks
       if (!calm && p.id === 'orange' && at.key !== 'press') p.m.rotation.z += Math.sin(t * 1.7) * .045;
       p.m.material.color.copy(p.show).lerp(bgc, p.dim * .8); });
-    // the face: in the opening, and again in "Me" with the blocks circling it
-    const g0 = clamp(1 - T / .62, 0, 1), g1 = clamp(1 - Math.abs(T - ME) / .5, 0, 1), isMe = g1 > g0, gather = Math.max(g0, g1) * wake.gather; faceOn = gather > .002; face.group.visible = faceOn;
+    // the face of zeros and ones: only in the opening
+    const gather = clamp(1 - T / .62, 0, 1) * wake.gather; faceOn = gather > .002; face.group.visible = faceOn;
     if (faceOn) { const U = face.U;
       face.group.scale.setScalar(place.s); face.group.position.set(0, place.y, 0);
-      const ink = here && !isMe ? 1 : 0; U.uCrop.value = v.stack ? 600 : 760; U.uPaper.value = isMe ? 0 : lerp(U.uPaper.value, ink, k); U.uBack.value.set(isMe ? fig.vamsi.bg : here ? at.bg : '#0B0D12'); U.uGrow.value = ink ? 1.6 : 1;
+      const ink = here ? 1 : 0; U.uCrop.value = v.stack ? 600 : 760; U.uPaper.value = lerp(U.uPaper.value, ink, k); U.uBack.value.set(here ? at.bg : '#0B0D12'); U.uGrow.value = ink ? 1.6 : 1;
       if (!calm && now > blinkAt) { blinkAt = now + 2600 + Math.random() * 3600; gsap.fromTo({ b: 0 }, { b: 0 }, { b: 1, duration: .085, yoyo: true, repeat: 1, onUpdate() { blink = this.targets()[0].b; }, onComplete() { blink = 0; } }); }
       if (!calm && now > stirAt) { stirAt = now + 6500 + Math.random() * 6000; feel(['notice', 'warm', 'consider'][Math.random() * 3 | 0], 1500 + Math.random() * 1200); }
       const near = Math.max(0, 1 - ptr.idle / 6), tx = lerp(Math.sin(t * .31) * .12, clamp(ptr.x * .34, -.3, .3), near), ty = lerp(0, clamp(-ptr.y * .16, -.16, .16), near) + face.mood.nod, slow = 1 - Math.exp(-dt * 3.2);
       face.group.rotation.y = lerp(face.group.rotation.y, calm ? .1 : tx, slow); face.group.rotation.x = lerp(face.group.rotation.x, calm ? 0 : ty + Math.sin(t * .9) * .008, slow); face.group.rotation.z = lerp(face.group.rotation.z, face.mood.tilt, slow);
       face.sync(calm ? 0 : near * clamp(ptr.x * 1.3 - face.group.rotation.y, -.9, .9), calm ? 0 : near * clamp(-ptr.y * 1.1, -.7, .7)); U.uLidL.value = Math.max(U.uLidL.value, blink); U.uLidR.value = Math.max(U.uLidR.value, blink);
-      U.uGather.value = gather; U.uLight.value = wake.light * (isMe ? 1.22 : 1); U.uTime.value = calm ? 0 : t; U.uTouch.value = calm ? 0 : clamp(ptr.speed * .3, 0, .2) + ptr.touch;
+      U.uGather.value = gather; U.uLight.value = wake.light; U.uTime.value = calm ? 0 : t; U.uTouch.value = calm ? 0 : clamp(ptr.speed * .3, 0, .2) + ptr.touch;
       tmp.set(clamp(ptr.x * v.w * .42, -4.2, 4.2), Math.max(1.4, ptr.y * v.h * .3 + 2.2), 5); if (ptr.idle > 5 && !calm) tmp.set(-1 + Math.sin(t * .4) * 2.6, 2.6 + Math.cos(t * .3) * .7, 5); lamp.lerp(tmp, 1 - Math.exp(-dt * 4)); U.uLamp.value.copy(lamp);
  }
     renderer.render(scene, camera); }
