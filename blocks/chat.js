@@ -1,10 +1,11 @@
-/* The conversation with Vamsi's AI. On the front page it stands beside her face; on every other page the same talk waits behind a small glossy ball.
+/* The conversation with MAI, Vamsi's AI. Her name is said like "my". On the front page it stands beside her face; on every other page the same talk waits behind a small glossy ball.
    Common questions are answered from answers.js at once. Everything else goes to the AI model. */
 import * as THREE from 'three';
-import { ANSWERS, GREETING, PAGES, findAnswer, turnOf } from './answers.js';
+import { ANSWERS, GREETING, PAGES, HERE, findAnswer, turnOf, pageOf, heard } from './answers.js';
 
 const $ = (s, r = document) => r.querySelector(s), html = document.documentElement, still = () => html.classList.contains('calm'), tell = (name, detail) => document.dispatchEvent(new CustomEvent(name, { detail }));
-const orb = $('#orb'), panel = $('#chat'), list = $('#msgs'), form = $('#ask'), q = $('#q'), chips = $('#asks'), log = []; let turn = 0, busy = 0, docked = false, him = false, last = GREETING;
+const orb = $('#orb'), panel = $('#chat'), list = $('#msgs'), form = $('#ask'), q = $('#q'), chips = $('#asks'), log = []; let turn = 0, busy = 0, docked = false, him = false;
+const Ear = window.SpeechRecognition || window.webkitSpeechRecognition, mic = $('#mic'), HELLO = Ear ? GREETING.talk : GREETING.type; let last = HELLO;
 
 /* ---- her voice: the browser's own speech, free and only when the visitor turns sound on ---- */
 const synth = window.speechSynthesis, soundBtn = $('#sound'), voiceBtn = $('#voice'), aloud = () => soundBtn.getAttribute('aria-pressed') === 'true'; let voice = null, saying = [];
@@ -12,19 +13,38 @@ const LIKED = [/\b(aria|jenny|ava|emma|michelle)\b.*(natural|online)/i, /\b(sama
 function findVoice() { const en = synth ? synth.getVoices().filter(v => /^en/i.test(v.lang)) : []; for (const want of LIKED) { voice = en.find(v => want.test(v.name)); if (voice) break; } voice = voice || en.find(v => !MALE.test(v.name)) || null; voiceBtn.hidden = !voice; }
 if (synth) { findVoice(); synth.addEventListener?.('voiceschanged', findVoice); addEventListener('pagehide', () => synth.cancel()); }
 function hush() { saying = []; if (synth) synth.cancel(); tell('speak', 0); }
-function speak(text) { last = text; hush(); if (!aloud() || !voice) { tell('speak', Math.min(6000, 700 + text.length * 34)); return; }
-  const mine = saying = (text.replace(/@/g, ' at ').match(/[^.!?]+(?:[.!?](?!\s|$)[^.!?]*)*[.!?]*/g) || [text]).map(t => Object.assign(new SpeechSynthesisUtterance(t.trim()), { voice, lang: voice.lang, pitch: 1.04, rate: .98 }));   // sentence by sentence: long texts get cut off in some browsers
-  mine[0].onstart = () => { if (saying === mine) tell('speak', 60000); }; mine.at(-1).onend = () => { if (saying === mine) tell('speak', 0); }; mine.forEach(u => synth.speak(u)); }
-const showVoice = () => { voiceBtn.setAttribute('aria-pressed', aloud()); if (!aloud()) hush(); }; soundBtn.addEventListener('click', () => setTimeout(showVoice));
-voiceBtn.onclick = () => { soundBtn.click(); setTimeout(() => { if (aloud()) speak(last); }, 60); };
+function speak(text) { last = text; hush(); if (!aloud() || !voice) { again(); return; }   // without sound her face stays still: a silent, moving face looked like murmuring
+  const mine = saying = (text.replace(/\bMAI\b/g, 'My').replace(/@/g, ' at ').match(/[^.!?]+(?:[.!?](?!\s|$)[^.!?]*)*[.!?]*/g) || [text]).map(t => Object.assign(new SpeechSynthesisUtterance(t.trim()), { voice, lang: voice.lang, pitch: 1.04, rate: .98 }));   // sentence by sentence: long texts get cut off in some browsers
+  mine[0].onstart = () => { if (saying === mine) tell('speak', 60000); }; mine.at(-1).onend = () => { if (saying === mine) { tell('speak', 0); again(); } }; mine.forEach(u => synth.speak(u)); }
+const showVoice = () => { voiceBtn.setAttribute('aria-pressed', aloud()); if (!aloud()) hush(); }; let muted = false; soundBtn.addEventListener('click', e => setTimeout(() => { if (e.isTrusted) muted = !aloud(); showVoice(); }));
+voiceBtn.onclick = () => { soundBtn.click(); setTimeout(() => { muted = !aloud(); if (aloud()) speak(last); }, 60); };
+
+/* ---- talking to her: press Talk once and it is a real back and forth. She listens, answers aloud, then listens again, until Stop, a silence, or leaving the page.
+   The browser turns speech into text and asks for permission itself ---- */
+let ear = null, talking = false; const slot = () => { mic.hidden = !Ear || (!ear && !talking && !!q.value.trim()); $('.act', form).hidden = !mic.hidden; };   // one place for two buttons: Talk while the box is empty, Ask once something is typed
+function light() { const on = talking || !!ear; mic.classList.toggle('on', on); mic.classList.toggle('ear', !!ear); $('span', mic).textContent = on ? 'Stop' : 'Talk'; q.placeholder = ear ? 'Listening...' : 'Type a question'; slot(); }
+function endTalk() { talking = false; if (ear) { const e = ear; ear = null; e.abort(); q.value = ''; tell('ai', 'idle'); } light(); }
+function again() { if (!talking) return; const now = turn; setTimeout(() => { if (talking && !ear && now === turn) listen(false); }, aloud() && voice ? 250 : 1200); }   // never while she speaks, or she would hear herself
+function listen(first) { hush(); if (first && !aloud() && !muted) soundBtn.click(); if (first && synth) { const u = new SpeechSynthesisUtterance(' '); u.volume = 0; synth.speak(u); }   // phones only allow a voice that starts from a press
+  const e = ear = new Ear(); let text = '', why = ''; e.lang = 'en-US'; e.interimResults = true; e.maxAlternatives = 1; light(); tell('ai', 'hear'); const quiet = setTimeout(() => { if (!text) e.stop(); }, 10000);
+  e.onresult = r => { text = [...r.results].map(x => x[0].transcript).join(' '); q.value = text; }; e.onerror = x => { why = x.error; };
+  e.onend = () => { clearTimeout(quiet); if (ear !== e) return; ear = null; q.value = ''; tell('ai', 'idle'); const t = heard(text); if (t && !/^(stop|stop (it|listening|talking)|that'?s (all|it)|no,? thanks?( you)?)[.!]?$/i.test(t)) { light(); ask(t, true); return; }
+    const asked = talking; talking = false; light(); if (t || !first || !asked) return;
+    say(/not-allowed|service-not-allowed|audio-capture/.test(why) ? "I can't hear you yet. Allow the microphone for this page in your browser, then press Talk again. You can also type your question." : why === 'network' ? "Listening doesn't work in this browser right now. Type your question and I'll answer it." : "I didn't catch that. Press Talk and ask me again."); };
+  try { e.start(); } catch (x) { clearTimeout(quiet); ear = null; talking = false; tell('ai', 'idle'); light(); } }
+function say(text) { put('ai', text); html.classList.add('talked'); speak(text); }
+mic.onclick = () => { if (ear) { talking = false; ear.stop(); } else if (talking) { turn++; hush(); list.querySelector('.wait')?.remove(); busy = 0; tell('ai', 'idle'); endTalk(); } else { talking = true; listen(true); } }; q.addEventListener('input', slot); light();
+document.addEventListener('visibilitychange', () => { if (document.hidden) endTalk(); });   // never listens in a tab nobody is looking at
 
 /* ---- the conversation ---- */
-function put(kind, text, page) { const p = document.createElement('p'); p.className = 'msg ' + kind; const who = document.createElement('span'); who.className = 'hush'; who.textContent = kind === 'you' ? 'You: ' : 'AI: '; p.append(who);
+function put(kind, text, page) { const p = document.createElement('p'); p.className = 'msg ' + kind; const who = document.createElement('span'); who.className = 'hush'; who.textContent = kind === 'you' ? 'You: ' : 'MAI: '; p.append(who);
   text.split(/([\w.]+@[\w.]+\w)/).forEach((t, i) => { if (i % 2) { const a = document.createElement('a'); a.href = 'mailto:' + t; a.textContent = t; p.append(a); } else p.append(t); });
-  if (page) { const a = document.createElement('a'); a.className = 'to'; a.href = '#' + page; a.textContent = PAGES[page]; a.onclick = e => { if (!html.classList.contains('stage')) return; e.preventDefault(); if (!docked) show(false); tell('goto', page); }; p.append(a); }
+  if (page) { const a = document.createElement('a'); a.className = 'to'; a.href = '#' + page; a.textContent = PAGES[page]; a.onclick = e => { if (!html.classList.contains('stage')) return; e.preventDefault(); endTalk(); if (!docked) show(false); tell('goto', page); }; p.append(a); }
   list.append(p); list.scrollTop = kind === 'you' ? list.scrollHeight : Math.min(list.scrollHeight, p.offsetTop - 60); return p; }
 function answer(text, page, mine, wait) { log.push({ role: 'assistant', content: text }); busy = 0; tell('ai', 'answer'); setTimeout(() => { if (mine !== turn) return; put('ai', text, page); speak(text); }, still() ? 0 : wait); }
-async function ask(text) { const mine = ++turn, move = turnOf(text), ready = move ? null : findAnswer(text); hush(); list.querySelector('.wait')?.remove(); html.classList.add('talked'); put('you', text); log.push({ role: 'user', content: text });
+async function ask(text, spoken) { if (!spoken) endTalk(); const mine = ++turn, page = pageOf(text), move = page ? null : turnOf(text), ready = move ? null : findAnswer(text); hush(); list.querySelector('.wait')?.remove(); html.classList.add('talked'); put('you', text); log.push({ role: 'user', content: text });
+  if (page) { const all = [...document.querySelectorAll('.ch')].map(c => c.id), at = all.indexOf($('.ch.on')?.id), to = page === 'next' ? all[Math.min(all.length - 1, at + 1)] : page; endTalk(); if (!docked) show(false);   // "show me his research": she takes you there and says where you are
+    if (html.classList.contains('stage')) tell('goto', to); else location.hash = to; answer(HERE[to] || "Here's the next page.", null, mine, 0); return; }
   if (move) { if (!html.classList.contains('stage')) { answer("That only works on the 3D page. Turn off Plain text at the top, then ask me again.", null, mine, 0); return; }
     if (!docked) show(false); if (him !== (move === 'him')) { him = !him; tell('turn', him); label(); } answer(him ? "Here he is: Vamsi's real face, drawn from his photo in zeros and ones. It's still me talking, the AI. Say \"turn back\" and I'll return." : "I'm back. What else would you like to know about Vamsi?", him ? 'me' : null, mine, 900); return; }
   if (ready) { answer(ready.say, ready.go, mine, 260); return; }
@@ -35,18 +55,20 @@ async function ask(text) { const mine = ++turn, move = turnOf(text), ready = mov
 const queue = ANSWERS.filter(a => a.start), chip = () => { const b = document.createElement('button'); b.type = 'button'; chips.append(b); return b; };   // two questions at a time: the one you ask makes room for the next
 for (let i = 0; i < 2; i++) { const b = chip(); let a = queue.shift(); b.textContent = a.ask; b.onclick = () => { const now = a; queue.push(a); a = queue.shift(); b.textContent = a.ask; ask(now.ask); }; }
 const swap = chip(), label = () => { swap.textContent = him ? 'Turn back' : 'Transform to Vamsi'; }; swap.onclick = () => ask(swap.textContent); label();
-form.addEventListener('submit', e => { e.preventDefault(); const t = q.value.trim(); if (!t) { q.focus(); return; } q.value = ''; ask(t); });
-put('ai', GREETING);
+form.addEventListener('submit', e => { e.preventDefault(); const t = q.value.trim(); if (!t) { q.focus(); return; } ask(t); q.value = ''; slot(); });
+put('ai', HELLO);
 
 /* ---- where it stands: beside her on the front page, behind the ball everywhere else ---- */
 let leaving = 0;
-function show(on) { clearTimeout(leaving); panel.classList.remove('going'); panel.hidden = !on; orb.setAttribute('aria-expanded', on); html.classList.toggle('chatting', on); }
+function show(on) { clearTimeout(leaving); panel.classList.remove('going'); panel.hidden = !on; orb.setAttribute('aria-expanded', on); html.classList.toggle('chatting', on); if (on) list.scrollTop = list.scrollHeight; }
 function open(on) { show(on); if (on) { if (matchMedia('(hover: hover)').matches) q.focus({ preventScroll: true }); else $('#chatX').focus({ preventScroll: true }); } else orb.focus({ preventScroll: true }); }
-orb.onclick = () => open(panel.hidden); $('#chatX').onclick = () => open(false);
-panel.addEventListener('keydown', e => { if (e.key === 'Escape' && !docked) open(false); });
-let met = false; document.addEventListener('home', e => { const on = e.detail; if (on === docked) return; docked = on; clearTimeout(leaving);
-  if (on) { show(false); html.classList.add('home'); panel.setAttribute('role', 'region'); panel.hidden = false; list.scrollTop = list.scrollHeight; if (!met) { met = true; setTimeout(() => { if (docked && !turn) speak(GREETING); }, 2300); } }
-  else { panel.classList.add('going'); leaving = setTimeout(() => { html.classList.remove('home'); show(false); panel.setAttribute('role', 'dialog'); }, still() || !html.classList.contains('stage') ? 0 : 180); } });
+orb.onclick = () => open(panel.hidden); $('#chatX').onclick = () => { if (docked) clear(); else { endTalk(); hush(); open(false); } };
+/* closing on the front page: the talk ends, her voice stops, and the page is back as it was */
+function clear() { turn++; endTalk(); hush(); log.length = 0; list.replaceChildren(); put('ai', HELLO); html.classList.remove('talked'); busy = 0; tell('ai', 'idle'); last = HELLO; tell('talksize'); chips.firstElementChild.focus({ preventScroll: true }); }
+panel.addEventListener('keydown', e => { if (e.key !== 'Escape') return; if (!docked) { endTalk(); hush(); open(false); } else if (html.classList.contains('talked')) clear(); });
+document.addEventListener('home', e => { const on = e.detail; if (on === docked) return; docked = on; clearTimeout(leaving);
+  if (on) { show(false); html.classList.add('home'); panel.setAttribute('role', 'region'); panel.hidden = false; list.scrollTop = list.scrollHeight; }
+  else { endTalk(); panel.classList.add('going'); leaving = setTimeout(() => { html.classList.remove('home'); show(false); panel.setAttribute('role', 'dialog'); }, still() || !html.classList.contains('stage') ? 0 : 180); } });
 new ResizeObserver(() => { html.style.setProperty('--talk', panel.offsetHeight + 'px'); tell('talksize'); }).observe(panel);
 
 /* ---- the ball: liquid colour under glass, with two eyes that follow you ---- */

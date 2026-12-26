@@ -1,6 +1,6 @@
 /* The AI on the front page: a friendly face made of zeros and ones, with a little silk of digits moving behind it.
    She is not a real person. The portrait behind her was generated for this site, and ai.webp holds what the page needs from it: brightness,
-   depth, outline and the red of the lips, as four grey pictures in one. About 30,000 digits sit on that relief. Eyes, lids, brows and jaw move.
+   depth, outline and the red of the lips, as four grey pictures in one. About 30,000 digits sit on that relief. Eyes, lids and brows move. The lips never do: moving lips looked creepy.
    Distances are picture pixels, y pointing down, the same as in face.js, so the digits can turn into Vamsi's face. */
 import * as THREE from 'three';
 import faceUrl from './ai.webp';
@@ -21,7 +21,7 @@ float hash(float n) { return fract(sin(n * 91.3458) * 47453.5453); }`;
 
 /* the moving parts, shared by the digits and by the solid head behind them */
 const MOVE = /* glsl */`
-uniform float uJaw, uLid, uBrow; uniform vec2 uLook;
+uniform float uLid, uBrow; uniform vec2 uLook;
 float bump(vec2 p, vec2 c, vec2 r) { vec2 d = (p - c) / r; return exp(-dot(d, d)); }
 void eye(inout vec3 p, inout float lum, vec2 c) {
   vec2 d = p.xy - c; float across = exp(-pow(d.x / 20., 4.)); vec2 g = d - uLook * vec2(5., 3.); p.xy += uLook * vec2(5., 3.) * exp(-dot(g, g) / 120.) * step(abs(d.y), 9.);
@@ -32,7 +32,6 @@ void eye(inout vec3 p, inout float lum, vec2 c) {
 }
 void move(inout vec3 p, inout float lum) {
   eye(p, lum, vec2(267., 300.)); eye(p, lum, vec2(373., 300.));
-  float x = p.x - 320., line = 408. - x * x * .0056, low = smoothstep(line - 1., line + 4., p.y) * exp(-pow(x / 84., 4.)) * smoothstep(505., 462., p.y); p.y += low * uJaw * 3.4; p.z -= low * uJaw * 1.5;
 }`;
 
 export async function makeAI() {
@@ -56,7 +55,7 @@ export async function makeAI() {
 
   const m = { ...MOODS.neutral };       // the mood being shown, eased by whoever drives it
   const U = {
-    uTime: { value: 0 }, uGather: { value: 1 }, uLight: { value: 1 }, uGlow: { value: .8 }, uPaper: { value: 0 }, uLid: { value: 1 }, uBrow: { value: 0 }, uTalk: { value: 0 }, uJaw: { value: 0 }, uTouch: { value: 0 }, uTurn: { value: 0 }, uAtlas: { value: tex },
+    uTime: { value: 0 }, uGather: { value: 1 }, uLight: { value: 1 }, uGlow: { value: .8 }, uPaper: { value: 0 }, uLid: { value: 1 }, uBrow: { value: 0 }, uTalk: { value: 0 }, uTouch: { value: 0 }, uTurn: { value: 0 }, uAtlas: { value: tex },
     uScan: { value: 0 }, uScanOn: { value: 0 }, uLook: { value: new THREE.Vector2() }, uLamp: { value: new THREE.Vector3(-3, 3, 6) }, uBack: { value: new THREE.Color('#0B0D12') }, uShape: { value: null }, uCenter: { value: new THREE.Vector2(...CENTER) },
   };
   const shape = new THREE.Texture(img); shape.flipY = false; shape.needsUpdate = true; U.uShape.value = shape;
@@ -77,7 +76,7 @@ export async function makeAI() {
       col += rim * (vec3(.16, .36, 1.) * smoothstep(.1, -.8, N.x) + vec3(1., .34, .66) * smoothstep(-.1, .8, N.x)) * (.25 + lum) * .85;
       vec2 e = vec2(abs(iPos.x - 320.) - 53., iPos.y - 300.); float iris = smoothstep(9., 6., length(e)) * smoothstep(.08, .3, lum) * (1. - clamp(uLid, 0., 1.)); col += iris * vec3(.1, .42, 1.) * uGlow * .55;       // a hint of light in the eyes: she is an AI
       // speaking: soft rings of light travel out from the mouth. Thinking: a thin slice of light passes through the head in depth
-      float far = length((iPos.xy - vec2(320., 408.)) * vec2(1., 1.2)), ring = pow(.5 + .5 * sin(far * .075 - uTime * 7.), 4.) * exp(-far * .012); col += uTalk * ring * vec3(.4, .6, 1.) * .45 * lum;
+      float far = length((iPos.xy - vec2(320., 408.)) * vec2(1., 1.2)), ring = pow(.5 + .5 * sin(far * .05 - uTime * 3.4), 3.) * exp(-far * .008); col += uTalk * ring * vec3(.4, .6, 1.) * .3 * lum;
       float slice = (iPos.z - mix(60., -110., uScan)) / 6., scan = exp(-slice * slice) * uScanOn; col += scan * vec3(.35, .6, 1.) * (.2 + lum * .7); o.z += scan * .05;
       col *= uLight; col = col / (1. + max(max(col.r, col.g), col.b) * .3); float bright = clamp(dot(col, vec3(.35, .45, .2)), 0., 1.2);
       vec2 near2 = uLamp.xy - world.xy; float near = exp(-dot(near2, near2) * .55), digit = step(.5, hash(seed * 77. + floor(uTime * (.2 + seed * .4 + near * 4.) + seed * 9. + scan * 3.))); o.z += near * uTouch * (.25 + seed * .5);
@@ -128,5 +127,5 @@ export async function makeAI() {
   return { group, silk, U, mood: m, count: n,
     /* where the points land when they become somebody: both faces are walked from the top down, so no digit has to cross the head */
     aim(spots) { const far = spots.length / 3, rank = (arr, len) => Array.from({ length: len }, (_, i) => i).sort((i, j) => (Math.round(arr[i * 3 + 1] / 9) - Math.round(arr[j * 3 + 1] / 9)) || arr[i * 3] - arr[j * 3]); const from = rank(pos, n), dest = rank(spots, far); from.forEach((i, k) => { const j = dest[Math.floor(k * far / n)] * 3; to[i * 3] = spots[j]; to[i * 3 + 1] = spots[j + 1]; to[i * 3 + 2] = spots[j + 2]; }); goal.needsUpdate = true; },
-    sync(lookX, lookY, blink = 0, talk = 0, jaw = 0) { U.uLid.value = Math.max(m.lid, blink); U.uBrow.value = m.brow; U.uGlow.value = m.glow; U.uTalk.value = talk; U.uJaw.value = jaw; U.uLook.value.set(Math.max(-1.1, Math.min(1.1, lookX + m.lookX)), Math.max(-1, Math.min(1, lookY + m.lookY))); } };
+    sync(lookX, lookY, blink = 0, talk = 0) { U.uLid.value = Math.max(m.lid, blink); U.uBrow.value = m.brow; U.uGlow.value = m.glow; U.uTalk.value = talk; U.uLook.value.set(Math.max(-1.1, Math.min(1.1, lookX + m.lookX)), Math.max(-1, Math.min(1, lookY + m.lookY))); } };
 }

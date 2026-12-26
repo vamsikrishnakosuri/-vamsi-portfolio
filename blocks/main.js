@@ -105,7 +105,7 @@ async function start() {
   /* the face */
   const face = await makeAI(); scene.add(face.group, face.silk);
   let faceOn = true;
-  const talk = { v: 0 }, turned = { v: 0 }; let his = null, wantHis = false;   // talk: how strongly light travels from the mouth. turned: 0 the AI, 1 Vamsi
+  const talk = { v: 0 }, turned = { v: 0 }; let his = null, wantHis = false;   // talk: how strongly light travels across the face, only while her voice is really heard. turned: 0 the AI, 1 Vamsi
   /* "Transform to Vamsi": her digits swing over and land as the digits of his real face. That face is only fetched when somebody asks for it */
   async function become(on) { wantHis = on; if (here > 0) go(0); if (on && !his) { try { const m = await import('./face.js'), f = await m.makeFace(); f.MOODS = m.MOODS; f.U.uTurn.value = 0; scene.add(f.group); face.aim(f.spots); renderer.compile(scene, camera); f.group.visible = false; his = f; } catch (e) { console.error(e); return; } }
     gsap.to(turned, { v: wantHis ? 1 : 0, duration: calm ? .01 : 2.6, ease: 'none', overwrite: true }); if (on) setTimeout(() => feel('warm', 2200), calm ? 0 : 2400); }
@@ -118,7 +118,7 @@ async function start() {
   /* ---- when someone asks a question, the face thinks along: a thin slice of light passes through it ---- */
   function scan(on) { if (his) { his.U.uScan = face.U.uScan; his.U.uScanOn = face.U.uScanOn; } const u = face.U; gsap.killTweensOf([u.uScan, u.uScanOn]); if (calm) { u.uScanOn.value = 0; return; } if (on === 'wait') { gsap.fromTo(u.uScan, { value: 0 }, { value: 1, duration: 1.7, ease: 'sine.inOut', repeat: -1, yoyo: true }); gsap.to(u.uScanOn, { value: 1, duration: .3 }); }
     else if (on) { gsap.fromTo(u.uScan, { value: 0 }, { value: 1, duration: 1.5, ease: 'sine.inOut' }); gsap.fromTo(u.uScanOn, { value: 1 }, { value: 0, duration: .5, delay: 1.1, ease: 'sine.in' }); } else gsap.to(u.uScanOn, { value: 0, duration: .5 }); }
-  document.addEventListener('ai', e => { if (e.detail === 'wait') { scan('wait'); feel('consider', 0); } else if (e.detail === 'answer') { scan(true); feel('notice', 1600); } else { scan(false); feel('neutral', 0); } });
+  document.addEventListener('ai', e => { if (e.detail === 'hear') { scan(false); feel('notice', 0); } else if (e.detail === 'wait') { scan('wait'); feel('consider', 0); } else if (e.detail === 'answer') { scan(true); feel('notice', 1600); } else { scan(false); feel('neutral', 0); } });
 
   /* ---- where we are in the story: T runs 0, 1, 2 ... one whole number per chapter, resting on each ---- */
   const st = { T: 0 }; let centers = [], here = -1, goal = 0;
@@ -226,7 +226,7 @@ async function start() {
       if (!calm && now > stirAt) { stirAt = now + 6500 + Math.random() * 6000; feel(['notice', 'warm', 'consider'][Math.random() * 3 | 0], 1500 + Math.random() * 1200); }
       const near = Math.max(0, 1 - ptr.idle / 6), tx = lerp(Math.sin(t * .31) * .12, clamp(ptr.x * .34, -.3, .3), near), ty = lerp(0, clamp(-ptr.y * .16, -.16, .16), near) + face.mood.nod, slow = 1 - Math.exp(-dt * 3.2);
       face.group.rotation.y = lerp(face.group.rotation.y, calm ? .1 : tx, slow); face.group.rotation.x = lerp(face.group.rotation.x, calm ? 0 : ty + Math.sin(t * .9) * .008, slow); face.group.rotation.z = lerp(face.group.rotation.z, face.mood.tilt, slow);
-      face.sync(calm ? 0 : near * clamp(ptr.x * 1.3 - face.group.rotation.y, -.9, .9), calm ? 0 : near * clamp(-ptr.y * 1.1, -.7, .7), blink, talk.v, talk.v * (.2 + .8 * Math.abs(Math.sin(t * 8.3) * Math.sin(t * 3.1 + 1))));
+      face.sync(calm ? 0 : near * clamp(ptr.x * 1.3 - face.group.rotation.y, -.9, .9), calm ? 0 : near * clamp(-ptr.y * 1.1, -.7, .7), blink, talk.v);
       U.uGather.value = gather; face.silk.scale.copy(face.group.scale); face.silk.position.copy(face.group.position); face.silk.material.uniforms.uWide.value = v.stack ? .6 : 1; face.silk.material.uniforms.uFade.value = here ? 0 : gather * gather; U.uLight.value = wake.light; U.uTime.value = calm ? 0 : t; U.uTouch.value = calm ? 0 : clamp(ptr.speed * .3, 0, .2) + ptr.touch;
       tmp.set(clamp(ptr.x * v.w * .42, -4.2, 4.2), Math.max(1.4, ptr.y * v.h * .3 + 2.2), 5); if (ptr.idle > 5 && !calm) tmp.set(-1 + Math.sin(t * .4) * 2.6, 2.6 + Math.cos(t * .3) * .7, 5); lamp.lerp(tmp, 1 - Math.exp(-dt * 4)); U.uLamp.value.copy(lamp); U.uTurn.value = turned.v; face.group.visible = turned.v < 1;
       if (his) { his.group.visible = turned.v > .3; if (his.group.visible) { const H = his.U; ['scale', 'position', 'rotation'].forEach(p => his.group[p].copy(face.group[p])); ['uGather', 'uLight', 'uTime', 'uTouch', 'uPaper'].forEach(p => { H[p].value = U[p].value; }); H.uLamp.value.copy(lamp); H.uBack.value.copy(U.uBack.value); H.uTurn.value = turned.v; H.uCrop.value = v.stack ? 600 : 700; H.uGrow.value = ink ? 1.6 : 1;
