@@ -13,7 +13,11 @@ const LIKED = [/\b(aria|jenny|ava|emma|michelle)\b.*(natural|online)/i, /\b(sama
 const bad = new Set(), LOUD = v => v && /google/i.test(v.name);   // bad: voices that stayed silent on this device
 function findVoice() { const en = synth ? synth.getVoices().filter(v => /^en/i.test(v.lang) && !bad.has(v.name)) : []; voice = null; for (const want of LIKED) { voice = en.find(v => want.test(v.name)); if (voice) break; } voice = voice || en.find(v => !MALE.test(v.name)) || null; voiceBtn.hidden = !synth; }
 if (synth) { findVoice(); synth.addEventListener?.('voiceschanged', findVoice); addEventListener('pagehide', () => synth.cancel()); }
-let guard = 0, told = false; function hush() { clearTimeout(guard); saying = []; if (synth) synth.cancel(); tell('speak', 0); }
+/* iPhones tie all sound to one "audio session". After the microphone it stays in call mode (very quiet, from the earpiece), and otherwise the silent switch mutes it. 'playback' means: this is something to listen to, use the speaker */
+const session = type => { try { if (navigator.audioSession) navigator.audioSession.type = type; } catch (e) { /* not every browser has it */ } };
+let guard = 0, told = false, quietAt = 0;   // quietAt: when the voice was last cut off or the microphone closed
+function cut() { if (synth.speaking || synth.pending) { synth.cancel(); quietAt = Math.max(quietAt, performance.now() + 60); } }
+function hush() { clearTimeout(guard); saying = []; if (synth) cut(); tell('speak', 0); }
 function speak(text) { last = text; hush(); list.querySelector('.hearit')?.remove(); if (!synth) { again(); return; } if (!aloud()) { offer(); again(); return; } begin(text); }
 /* sentence by sentence: long texts get cut off in some browsers. A voice that doesn't start is swapped for the next one, so she never goes quiet without a word */
 function begin(text) { const mine = saying = (text.replace(/\bMAI\b/g, 'My').replace(/@/g, ' at ').match(/[^.!?]+(?:[.!?](?!\s|$)[^.!?]*)*[.!?]*/g) || [text]).map(t => Object.assign(new SpeechSynthesisUtterance(t.trim()), { lang: 'en-US', pitch: 1.04, rate: .98 }, voice ? { voice, lang: voice.lang } : {}));
@@ -23,7 +27,8 @@ function begin(text) { const mine = saying = (text.replace(/\bMAI\b/g, 'My').rep
   mine.forEach((u, i) => { u.onstart = () => { if (saying !== mine) return; started = true; clearTimeout(guard); guard = setTimeout(() => { synth.cancel(); done(); }, u.text.length * 130 + 6000); tell('speak', { text: u.text, quick }); };
     u.onboundary = e => { if (saying === mine && e.name !== 'sentence') tell('word', e.charIndex); }; u.onend = () => { if (saying !== mine) return; tell('speak', 0); if (i === mine.length - 1) done(); };
     u.onerror = e => { if (/cancel|interrupt/.test(e.error)) return; if (e.error === 'not-allowed' || started) done(); else fail(); }; });
-  guard = setTimeout(fail, 2600); setTimeout(() => { if (saying !== mine) return; synth.resume?.(); mine.forEach(u => synth.speak(u)); }, 60); }   // a short breath after cancel(): some browsers drop a voice that follows it at once
+  session('playback'); const go = () => { if (saying !== mine) return; guard = setTimeout(fail, 3000); if (synth.paused) synth.resume(); mine.forEach(u => synth.speak(u)); }, rest = quietAt - performance.now();
+  if (rest > 0) setTimeout(go, rest); else go(); }   // a short breath after a cut or after listening: some browsers drop a voice that follows at once. Otherwise right away, because iPhones want sound to start inside the press
 /* sound is off: the newest answer offers to be heard */
 function offer() { const p = [...list.querySelectorAll('.msg.ai')].at(-1); if (!p || p.classList.contains('wait')) return; const b = document.createElement('button'); b.type = 'button'; b.className = 'hearit'; b.textContent = 'Hear this'; b.onclick = () => { b.remove(); soundBtn.click(); speak(last); voiceBtn.focus({ preventScroll: true }); }; row(p).append(b);
   if (p.offsetTop + p.offsetHeight > list.scrollTop + list.clientHeight) list.scrollTop = p.offsetTop - 6; }
@@ -33,20 +38,23 @@ voiceBtn.onclick = () => { soundBtn.click(); if (aloud()) speak(last); };
 
 /* ---- talking to her: press Talk once and it is a real back and forth. She listens, answers aloud, then listens again, until Stop, a silence, or leaving the page.
    The browser turns speech into text and asks for permission itself ---- */
-let ear = null, talking = false; const slot = () => { mic.hidden = !Ear || (!ear && !talking && !!q.value.trim()); $('.act', form).hidden = !mic.hidden; };   // one place for two buttons: Talk while the box is empty, Ask once something is typed
-function light() { const on = talking || !!ear; mic.classList.toggle('on', on); mic.classList.toggle('ear', !!ear); $('span', mic).textContent = on ? 'Stop' : 'Talk'; q.placeholder = ear ? 'Listening...' : 'Type a question'; slot(); }
+let ear = null, talking = false; const slot = () => { mic.hidden = !Ear || (!ear && !talking && (html.classList.contains('typing') || !!q.value.trim())); $('.act', form).hidden = !mic.hidden; };   // one place for two buttons: Talk while the box is empty, Ask once something is typed
+function light() { const on = talking || !!ear; html.classList.toggle('hearing', !!ear); mic.classList.toggle('on', on); mic.classList.toggle('ear', !!ear); $('span', mic).textContent = on ? 'Stop' : 'Talk'; q.placeholder = ear ? 'Listening...' : 'Type a question'; slot(); }
 function endTalk() { talking = false; if (ear) { const e = ear; ear = null; e.abort(); q.value = ''; tell('ai', 'idle'); } light(); }
 function again() { if (!talking) return; const now = turn; setTimeout(() => { if (talking && !ear && now === turn) listen(false); }, aloud() ? 250 : 1200); }   // never while she speaks, or she would hear herself
 function listen(first) { hush(); if (first && !aloud()) soundBtn.click();   // pressing Talk always means hearing her
-   if (first && synth) { const u = new SpeechSynthesisUtterance(' '); u.volume = 0; synth.speak(u); }   // phones only allow a voice that starts from a press
+   session('auto'); if (first && synth) { const u = new SpeechSynthesisUtterance(' '); u.volume = 0; synth.speak(u); }   // phones only allow a voice that starts from a press
   const e = ear = new Ear(); let text = '', why = ''; e.lang = 'en-US'; e.interimResults = true; e.maxAlternatives = 1; light(); tell('ai', 'hear'); const quiet = setTimeout(() => { if (!text) e.stop(); }, 10000);
-  e.onresult = r => { text = [...r.results].map(x => x[0].transcript).join(' '); q.value = text; }; e.onerror = x => { why = x.error; };
-  e.onend = () => { clearTimeout(quiet); if (ear !== e) return; ear = null; q.value = ''; tell('ai', 'idle'); const t = heard(text); if (t && !/^(stop|stop (it|listening|talking)|that'?s (all|it)|no,? thanks?( you)?)[.!]?$/i.test(t)) { light(); ask(t, true); return; }
+  e.onresult = r => { text = [...r.results].map(x => x[0].transcript).join(' '); q.value = text; if (r.results[r.results.length - 1]?.isFinal) e.stop(); }; e.onerror = x => { why = x.error; };
+  e.onend = () => { clearTimeout(quiet); e.onend = e.onerror = e.onresult = null; try { e.abort(); } catch (x) { /* already closed */ } if (ear !== e) return; ear = null; quietAt = performance.now() + (navigator.audioSession ? 400 : 80); q.value = ''; tell('ai', 'idle'); const t = heard(text); if (t && !/^(stop|stop (it|listening|talking)|that'?s (all|it)|no,? thanks?( you)?)[.!]?$/i.test(t)) { light(); ask(t, true); return; }
     const asked = talking; talking = false; light(); if (t || !first || !asked) return;
     say(/not-allowed|service-not-allowed|audio-capture/.test(why) ? "I can't hear you yet. Allow the microphone for this page in your browser, then press Talk again. You can also type your question." : why === 'network' ? "Listening doesn't work in this browser right now. Type your question and I'll answer it." : "I didn't catch that. Press Talk and ask me again."); };
   try { e.start(); } catch (x) { clearTimeout(quiet); ear = null; talking = false; tell('ai', 'idle'); light(); } }
 function say(text) { put('ai', text); html.classList.add('talked'); speak(text); }
-mic.onclick = () => { if (ear) { talking = false; ear.stop(); } else if (talking) { turn++; hush(); list.querySelector('.wait')?.remove(); busy = 0; tell('ai', 'idle'); endTalk(); } else { talking = true; listen(true); } }; q.addEventListener('input', slot); light();
+mic.onclick = () => { if (ear) { talking = false; ear.stop(); } else if (talking) { turn++; hush(); list.querySelector('.wait')?.remove(); busy = 0; tell('ai', 'idle'); endTalk(); } else { talking = true; listen(true); } }; q.addEventListener('input', slot); html.classList.toggle('noear', !Ear); light();
+/* phones start with one big Talk button. The keyboard button swaps it for the text box, and an empty box swaps back */
+function typing(on) { html.classList.toggle('typing', on); slot(); if (on) q.focus(); }
+$('#keys').onclick = () => { endTalk(); typing(true); }; q.addEventListener('blur', () => setTimeout(() => { if (!q.value.trim() && document.activeElement !== q) typing(false); }, 200));
 document.addEventListener('visibilitychange', () => { if (document.hidden) endTalk(); });   // never listens in a tab nobody is looking at
 
 /* ---- the conversation ---- */
@@ -68,7 +76,7 @@ async function ask(text, spoken) { if (!spoken) endTalk(); const mine = ++turn, 
 const queue = ANSWERS.filter(a => a.start), chip = () => { const b = document.createElement('button'); b.type = 'button'; chips.append(b); return b; };   // two questions at a time: the one you ask makes room for the next
 for (let i = 0; i < 2; i++) { const b = chip(); let a = queue.shift(); b.textContent = a.ask; b.onclick = () => { const now = a; queue.push(a); a = queue.shift(); b.textContent = a.ask; ask(now.ask); }; }
 const swap = chip(), label = () => { swap.textContent = him ? 'Turn back' : 'Transform to Vamsi'; }; swap.onclick = () => ask(swap.textContent); label();
-form.addEventListener('submit', e => { e.preventDefault(); const t = q.value.trim(); if (!t) { q.focus(); return; } ask(t); q.value = ''; slot(); });
+form.addEventListener('submit', e => { e.preventDefault(); const t = q.value.trim(); if (!t) { q.focus(); return; } ask(t); q.value = ''; if (html.classList.contains('typing')) { q.blur(); typing(false); } slot(); });
 put('ai', HELLO);
 
 /* ---- where it stands: beside her on the front page, behind the ball everywhere else ---- */
