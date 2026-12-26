@@ -89,14 +89,14 @@ export async function makeFace() {
   const U = {
     uScan: { value: 0 }, uScanOn: { value: 0 }, uSmile: { value: 0 }, uGap: { value: 0 }, uPout: { value: 0 }, uLidL: { value: 1 }, uLidR: { value: 1 }, uBrowL: { value: 0 }, uBrowR: { value: 0 }, uFrown: { value: 0 }, uLook: { value: new THREE.Vector2() },
     uTime: { value: 0 }, uGather: { value: 1 }, uCrop: { value: 800 }, uPaper: { value: 0 }, uLight: { value: 1 }, uTouch: { value: 0 }, uAtlas: { value: tex }, uCenter: { value: new THREE.Vector2(...CENTER) },
-    uLamp: { value: new THREE.Vector3(-3, 3, 6) }, uBack: { value: new THREE.Color('#0B0D12') }, uMask: { value: null }, uGrow: { value: 1 },
+    uLamp: { value: new THREE.Vector3(-3, 3, 6) }, uBack: { value: new THREE.Color('#0B0D12') }, uMask: { value: null }, uGrow: { value: 1 }, uTurn: { value: 1 },
   };
   const maskTex = new THREE.Texture(c); maskTex.flipY = false; maskTex.needsUpdate = true; U.uMask.value = maskTex;
 
   const geo = new THREE.InstancedBufferGeometry(); const q = new THREE.PlaneGeometry(1, 1.5); geo.index = q.index; geo.setAttribute('position', q.attributes.position); geo.setAttribute('uv', q.attributes.uv);
   geo.setAttribute('iPos', new THREE.InstancedBufferAttribute(new Float32Array(pos), 3)); geo.setAttribute('iNor', new THREE.InstancedBufferAttribute(new Float32Array(nor), 3)); geo.setAttribute('iInfo', new THREE.InstancedBufferAttribute(new Float32Array(info), 4));
   const mat = new THREE.ShaderMaterial({ uniforms: U, transparent: true, depthWrite: false, vertexShader: /* glsl */`
-    attribute vec3 iPos, iNor; attribute vec4 iInfo; uniform float uTime, uGather, uCrop, uPaper, uLight, uTouch, uGrow, uScan, uScanOn; uniform vec3 uLamp; uniform vec2 uCenter;
+    attribute vec3 iPos, iNor; attribute vec4 iInfo; uniform float uTime, uGather, uCrop, uPaper, uLight, uTouch, uGrow, uScan, uScanOn, uTurn; uniform vec3 uLamp; uniform vec2 uCenter;
     varying vec2 vUv; varying vec3 vCol; varying float vA; ${NOISE} ${MUSCLES}
     void main() {
       vec3 p = iPos; float seed = iInfo.y, keep = 1., lum = mix(iInfo.w, iInfo.x, smoothstep(seed * .6, seed * .6 + .3, uGap));   // lips part digit by digit
@@ -128,6 +128,7 @@ export async function makeFace() {
       float size = iInfo.z * ${S} * mix(mix(.92, 1.34, clamp(bright * 1.2, 0., 1.)), .34 + onPaper * 1.4, uPaper) * keep * edge * smoothstep(0., .25, t + .15) * uGrow;
       vec4 mv = modelViewMatrix * vec4(o, 1.); mv.xy += position.xy * size * length(modelMatrix[0].xyz); mv.z += .03; gl_Position = projectionMatrix * mv;
       vUv = vec2(uv.x * .5 + digit * .5, uv.y); vCol = mix(col, vec3(.09, .1, .125), uPaper); vA = mix(clamp(.3 * uLight + bright * 1.5, 0., 1.), smoothstep(.04, .5, onPaper), uPaper) * keep * step(.01, edge) * t * mix(.8, 1., digit);
+      vA *= smoothstep(.68, 1., uTurn * 1.75 - clamp((iPos.y - 110.) / 380., 0., 1.) * .55 - seed * .2);   // each digit shows once hers has landed on it
     }`, fragmentShader: /* glsl */`
     uniform sampler2D uAtlas; varying vec2 vUv; varying vec3 vCol; varying float vA;
     void main() { float a = texture2D(uAtlas, vUv).a * vA; if (a < .04) discard; gl_FragColor = vec4(vCol, a);
@@ -140,16 +141,16 @@ export async function makeFace() {
   for (let j = 0; j <= ny; j++) for (let i = 0; i <= nx; i++) { const x = i / nx * 640, y = j / ny * 800; const z = depth(x, y), steep = Math.hypot(depth(x + 4, y) - depth(x - 4, y), depth(x, y + 4) - depth(x, y - 4)); sp.push(x, y, Math.max(z, -260) - 6 - Math.min(y > 455 ? 60 : 9, steep * (y > 455 ? 1.6 : .5)) - (y > 455 ? Math.min(14, (y - 455) * .4) : 0)); suv.push(i / nx, j / ny); }
   for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) { const k = j * (nx + 1) + i; idx.push(k, k + nx + 1, k + 1, k + 1, k + nx + 1, k + nx + 2); }
   const sg = new THREE.BufferGeometry(); sg.setAttribute('position', new THREE.Float32BufferAttribute(sp, 3)); sg.setAttribute('uv', new THREE.Float32BufferAttribute(suv, 2)); sg.setIndex(idx);
-  const head = new THREE.Mesh(sg, new THREE.ShaderMaterial({ uniforms: U, side: THREE.DoubleSide, vertexShader: /* glsl */`
+  const head = new THREE.Mesh(sg, new THREE.ShaderMaterial({ uniforms: U, side: THREE.DoubleSide, transparent: true, vertexShader: /* glsl */`
     uniform vec2 uCenter; varying vec2 vUv; varying float vY; ${MUSCLES}
     void main() { vec3 p = position; float l = 0., k = 1.; vY = p.y; muscles(p, l, k); vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4((p.x - uCenter.x) * ${S}, (uCenter.y - p.y) * ${S}, p.z * ${S}, 1.); }`, fragmentShader: /* glsl */`
-    uniform sampler2D uMask; uniform vec3 uBack; uniform float uGather, uCrop; varying vec2 vUv; varying float vY; ${NOISE}
-    void main() { if (texture2D(uMask, vUv).b < .5 || vY > min(uCrop - 60., 492.)) discard; if (hash(floor(vUv.x * 160.) + floor(vUv.y * 200.) * 7.13) > (uGather - .82) * 6.) discard; gl_FragColor = vec4(uBack, 1.);
+    uniform sampler2D uMask; uniform vec3 uBack; uniform float uGather, uCrop, uTurn; varying vec2 vUv; varying float vY; ${NOISE}
+    void main() { if (texture2D(uMask, vUv).b < .5 || vY > min(uCrop - 60., 492.)) discard; if (hash(floor(vUv.x * 160.) + floor(vUv.y * 200.) * 7.13) > min((uGather - .82) * 6., (uTurn - .55) * 5.)) discard; gl_FragColor = vec4(uBack, 1.);
     #include <colorspace_fragment>
     }` })); head.frustumCulled = false; head.renderOrder = 2;
 
   const group = new THREE.Group(); group.add(head, digits);
-  return { group, U, mood: m, count: info.length / 4,
+  return { group, U, mood: m, count: info.length / 4, spots: pos,
     sync(lookX, lookY) { U.uSmile.value = m.smile; U.uGap.value = Math.max(0, m.gap); U.uPout.value = m.pout; U.uLidL.value = m.lidL; U.uLidR.value = m.lidR; U.uBrowL.value = m.browL; U.uBrowR.value = m.browR; U.uFrown.value = m.frown;
       U.uLook.value.set(Math.max(-1.1, Math.min(1.1, lookX + m.lookX)), Math.max(-1, Math.min(1, lookY + m.lookY))); } };
 }

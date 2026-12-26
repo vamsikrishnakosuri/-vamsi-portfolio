@@ -1,27 +1,53 @@
-/* A small glossy ball in the corner. It opens a little chat only when someone asks for it, and never covers the page by itself.
-   Common questions are answered from answers.js at once. Everything else goes to the AI. */
+/* The conversation with Vamsi's AI. On the front page it stands beside her face; on every other page the same talk waits behind a small glossy ball.
+   Common questions are answered from answers.js at once. Everything else goes to the AI model. */
 import * as THREE from 'three';
-import { ANSWERS, findAnswer } from './answers.js';
+import { ANSWERS, GREETING, PAGES, findAnswer, turnOf } from './answers.js';
 
-const $ = (s, r = document) => r.querySelector(s), still = () => document.documentElement.classList.contains('calm'), tell = state => document.dispatchEvent(new CustomEvent('ai', { detail: state }));
-const orb = $('#orb'), panel = $('#chat'), list = $('#msgs'), form = $('#ask'), q = $('#q'), chips = $('#asks'), log = []; let turn = 0, busy = 0;
+const $ = (s, r = document) => r.querySelector(s), html = document.documentElement, still = () => html.classList.contains('calm'), tell = (name, detail) => document.dispatchEvent(new CustomEvent(name, { detail }));
+const orb = $('#orb'), panel = $('#chat'), list = $('#msgs'), form = $('#ask'), q = $('#q'), chips = $('#asks'), log = []; let turn = 0, busy = 0, docked = false, him = false, last = GREETING;
+
+/* ---- her voice: the browser's own speech, free and only when the visitor turns sound on ---- */
+const synth = window.speechSynthesis, soundBtn = $('#sound'), voiceBtn = $('#voice'), aloud = () => soundBtn.getAttribute('aria-pressed') === 'true'; let voice = null, saying = [];
+const LIKED = [/\b(aria|jenny|ava|emma|michelle)\b.*(natural|online)/i, /\b(samantha|ava|allison|zoe|susan)\b/i, /google us english/i, /\b(zira|aria|jenny|hazel|susan|libby|sonia|karen|moira|tessa|serena|kate|victoria|fiona|heera|neerja|catherine|linda)\b/i, /female|woman/i], MALE = /\b(david|mark|guy|daniel|alex|fred|george|james|ryan|rishi|ravi|aaron|arthur|gordon|christopher|eric|roger|steffan|andrew|brian|tom|oliver|lee|albert|ralph|junior|male)\b/i;
+function findVoice() { const en = synth ? synth.getVoices().filter(v => /^en/i.test(v.lang)) : []; for (const want of LIKED) { voice = en.find(v => want.test(v.name)); if (voice) break; } voice = voice || en.find(v => !MALE.test(v.name)) || null; voiceBtn.hidden = !voice; }
+if (synth) { findVoice(); synth.addEventListener?.('voiceschanged', findVoice); addEventListener('pagehide', () => synth.cancel()); }
+function hush() { saying = []; if (synth) synth.cancel(); tell('speak', 0); }
+function speak(text) { last = text; hush(); if (!aloud() || !voice) { tell('speak', Math.min(6000, 700 + text.length * 34)); return; }
+  const mine = saying = (text.replace(/@/g, ' at ').match(/[^.!?]+(?:[.!?](?!\s|$)[^.!?]*)*[.!?]*/g) || [text]).map(t => Object.assign(new SpeechSynthesisUtterance(t.trim()), { voice, lang: voice.lang, pitch: 1.04, rate: .98 }));   // sentence by sentence: long texts get cut off in some browsers
+  mine[0].onstart = () => { if (saying === mine) tell('speak', 60000); }; mine.at(-1).onend = () => { if (saying === mine) tell('speak', 0); }; mine.forEach(u => synth.speak(u)); }
+const showVoice = () => { voiceBtn.setAttribute('aria-pressed', aloud()); if (!aloud()) hush(); }; soundBtn.addEventListener('click', () => setTimeout(showVoice));
+voiceBtn.onclick = () => { soundBtn.click(); setTimeout(() => { if (aloud()) speak(last); }, 60); };
 
 /* ---- the conversation ---- */
-function put(kind, text) { const p = document.createElement('p'); p.className = 'msg ' + kind; const who = document.createElement('span'); who.className = 'hush'; who.textContent = kind === 'you' ? 'You: ' : 'AI: '; p.append(who);
-  text.split(/([\w.]+@[\w.]+\w)/).forEach((t, i) => { if (i % 2) { const a = document.createElement('a'); a.href = 'mailto:' + t; a.textContent = t; p.append(a); } else p.append(t); }); list.append(p); list.scrollTop = kind === 'you' ? list.scrollHeight : Math.min(list.scrollHeight, p.offsetTop - 60); return p; }
-async function ask(text, ready) { const mine = ++turn; list.querySelector('.wait')?.remove(); put('you', text); log.push({ role: 'user', content: text });
-  if (ready) { log.push({ role: 'assistant', content: ready }); busy = 0; setTimeout(() => { if (mine === turn) put('ai', ready); }, still() ? 0 : 260); tell('answer'); return; }
-  const wait = put('ai wait', 'Thinking'); list.scrollTop = list.scrollHeight; busy = 1; tell('wait'); let out = '';
-  try { const r = await fetch('/api/chat', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ as: 'me', messages: log.slice(-8) }), signal: AbortSignal.timeout(20000) }); out = r.ok ? (await r.json()).reply : ''; } catch (e) { out = ''; }
-  if (mine !== turn) return; wait.remove(); busy = 0; tell('idle'); if (out) log.push({ role: 'assistant', content: out }); else log.pop();
-  put('ai', out || findAnswer(text, true)?.say || "I can't reach that answer right now. Try one of the questions below, or email kosurivamsi5@gmail.com."); }
-const queue = ANSWERS.filter(a => a.start);   // three suggestions at a time: the one you ask makes room for the next
-for (let i = 0; i < 3; i++) { const b = document.createElement('button'); let a = queue.shift(); b.type = 'button'; b.textContent = a.ask; b.onclick = () => { const now = a; queue.push(a); a = queue.shift(); b.textContent = a.ask; ask(now.ask, now.say); }; chips.append(b); }
-form.addEventListener('submit', e => { e.preventDefault(); const t = q.value.trim(); if (!t) { q.focus(); return; } q.value = ''; ask(t, findAnswer(t)?.say); });
+function put(kind, text, page) { const p = document.createElement('p'); p.className = 'msg ' + kind; const who = document.createElement('span'); who.className = 'hush'; who.textContent = kind === 'you' ? 'You: ' : 'AI: '; p.append(who);
+  text.split(/([\w.]+@[\w.]+\w)/).forEach((t, i) => { if (i % 2) { const a = document.createElement('a'); a.href = 'mailto:' + t; a.textContent = t; p.append(a); } else p.append(t); });
+  if (page) { const a = document.createElement('a'); a.className = 'to'; a.href = '#' + page; a.textContent = PAGES[page]; a.onclick = e => { if (!html.classList.contains('stage')) return; e.preventDefault(); if (!docked) show(false); tell('goto', page); }; p.append(a); }
+  list.append(p); list.scrollTop = kind === 'you' ? list.scrollHeight : Math.min(list.scrollHeight, p.offsetTop - 60); return p; }
+function answer(text, page, mine, wait) { log.push({ role: 'assistant', content: text }); busy = 0; tell('ai', 'answer'); setTimeout(() => { if (mine !== turn) return; put('ai', text, page); speak(text); }, still() ? 0 : wait); }
+async function ask(text) { const mine = ++turn, move = turnOf(text), ready = move ? null : findAnswer(text); hush(); list.querySelector('.wait')?.remove(); html.classList.add('talked'); put('you', text); log.push({ role: 'user', content: text });
+  if (move) { if (!html.classList.contains('stage')) { answer("That only works on the 3D page. Turn off Plain text at the top, then ask me again.", null, mine, 0); return; }
+    if (!docked) show(false); if (him !== (move === 'him')) { him = !him; tell('turn', him); label(); } answer(him ? "Here he is: Vamsi's real face, drawn from his photo in zeros and ones. It's still me talking, the AI. Say \"turn back\" and I'll return." : "I'm back. What else would you like to know about Vamsi?", him ? 'me' : null, mine, 900); return; }
+  if (ready) { answer(ready.say, ready.go, mine, 260); return; }
+  const wait = put('ai wait', 'Thinking'); list.scrollTop = list.scrollHeight; busy = 1; tell('ai', 'wait'); let out = '';
+  try { const r = await fetch('/api/chat', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ as: 'ai', messages: log.slice(-8) }), signal: AbortSignal.timeout(20000) }); out = r.ok ? (await r.json()).reply : ''; } catch (e) { out = ''; }
+  if (mine !== turn) return; wait.remove(); busy = 0; tell('ai', 'idle'); if (out) log.push({ role: 'assistant', content: out }); else log.pop();
+  const near = findAnswer(text, true); out = out || near?.say || "I can't reach that answer right now. Try one of the questions below, or email kosurivamsi5@gmail.com."; put('ai', out, near?.go); speak(out); }
+const queue = ANSWERS.filter(a => a.start), chip = () => { const b = document.createElement('button'); b.type = 'button'; chips.append(b); return b; };   // two questions at a time: the one you ask makes room for the next
+for (let i = 0; i < 2; i++) { const b = chip(); let a = queue.shift(); b.textContent = a.ask; b.onclick = () => { const now = a; queue.push(a); a = queue.shift(); b.textContent = a.ask; ask(now.ask); }; }
+const swap = chip(), label = () => { swap.textContent = him ? 'Turn back' : 'Transform to Vamsi'; }; swap.onclick = () => ask(swap.textContent); label();
+form.addEventListener('submit', e => { e.preventDefault(); const t = q.value.trim(); if (!t) { q.focus(); return; } q.value = ''; ask(t); });
+put('ai', GREETING);
 
-function open(on) { panel.hidden = !on; orb.setAttribute('aria-expanded', on); document.documentElement.classList.toggle('chatting', on); if (on) { if (matchMedia('(hover: hover)').matches) q.focus({ preventScroll: true }); else $('#chatX').focus({ preventScroll: true }); } else orb.focus({ preventScroll: true }); }
+/* ---- where it stands: beside her on the front page, behind the ball everywhere else ---- */
+let leaving = 0;
+function show(on) { clearTimeout(leaving); panel.classList.remove('going'); panel.hidden = !on; orb.setAttribute('aria-expanded', on); html.classList.toggle('chatting', on); }
+function open(on) { show(on); if (on) { if (matchMedia('(hover: hover)').matches) q.focus({ preventScroll: true }); else $('#chatX').focus({ preventScroll: true }); } else orb.focus({ preventScroll: true }); }
 orb.onclick = () => open(panel.hidden); $('#chatX').onclick = () => open(false);
-panel.addEventListener('keydown', e => { if (e.key === 'Escape') open(false); });
+panel.addEventListener('keydown', e => { if (e.key === 'Escape' && !docked) open(false); });
+let met = false; document.addEventListener('home', e => { const on = e.detail; if (on === docked) return; docked = on; clearTimeout(leaving);
+  if (on) { show(false); html.classList.add('home'); panel.setAttribute('role', 'region'); panel.hidden = false; list.scrollTop = list.scrollHeight; if (!met) { met = true; setTimeout(() => { if (docked && !turn) speak(GREETING); }, 2300); } }
+  else { panel.classList.add('going'); leaving = setTimeout(() => { html.classList.remove('home'); show(false); panel.setAttribute('role', 'dialog'); }, still() || !html.classList.contains('stage') ? 0 : 180); } });
+new ResizeObserver(() => { html.style.setProperty('--talk', panel.offsetHeight + 'px'); tell('talksize'); }).observe(panel);
 
 /* ---- the ball: liquid colour under glass, with two eyes that follow you ---- */
 try {

@@ -5,7 +5,7 @@ import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { PIECES, FIGURES, toPath } from './pieces.js';
-import { makeFace, MOODS } from './face.js';
+import { makeAI, MOODS } from './ai.js';
 import portraitUrl from './portrait.jpg';
 gsap.registerPlugin(ScrollTrigger);
 
@@ -59,7 +59,7 @@ function press(btn, on, text) { btn.setAttribute('aria-pressed', on); if (text) 
 $('#sound').onclick = e => { soundOn = !soundOn; press(e.currentTarget, soundOn, soundOn ? 'Sound on' : 'Sound off'); tone(2); };
 
 let stage = null;
-$('#plain').onclick = e => { const on = html.classList.contains('stage'); html.classList.toggle('stage', !on); press(e.currentTarget, on); if (on) paint(fig.read); else if (stage) stage.refresh(true); scrollTo(0, 0); };
+$('#plain').onclick = e => { const on = html.classList.contains('stage'); html.classList.toggle('stage', !on); press(e.currentTarget, on); document.dispatchEvent(new CustomEvent('home', { detail: false })); if (on) paint(fig.read); else if (stage) stage.refresh(true); scrollTo(0, 0); };
 $('#motion').onclick = e => { calm = !calm; html.classList.toggle('calm', calm); press(e.currentTarget, !calm, calm ? 'Motion off' : 'Motion on'); };
 if (calm) { html.classList.add('calm'); press($('#motion'), false, 'Motion off'); }
 function paint(s) { html.classList.toggle('dark', s.ink === '#F7F4EC'); html.style.setProperty('--bg', s.bg); html.style.setProperty('--ink', s.ink); html.style.setProperty('--wc', s.wc); $('meta[name=theme-color]').content = s.bg; }
@@ -103,13 +103,20 @@ async function start() {
     return { s: Math.min(1.06, 6.7 / (y1 - y0), 3.45 / x1), y: (y0 + y1) / 2, dx: f.key === 'vamsi' ? 0 : chapters[scenes.indexOf(f)].querySelector('.copy.right') ? -.6 : .6 }; }); fits.forEach((f, i) => { if (!f) fits[i] = fits[i + 1]; });
 
   /* the face */
-  const face = await makeFace(); scene.add(face.group);
+  const face = await makeAI(); scene.add(face.group, face.silk);
   let faceOn = true;
-  /* small, human changes only: he settles back to a calm face each time */
-  let calmAt = 0; function feel(name, hold = 1600) { gsap.killTweensOf(face.mood); clearTimeout(calmAt); gsap.to(face.mood, { ...MOODS[name], duration: calm ? .01 : .9, ease: 'sine.inOut' }); if (hold) calmAt = setTimeout(() => feel('neutral', 0), hold); }
+  const talk = { v: 0 }, turned = { v: 0 }; let his = null, wantHis = false;   // talk: how strongly light travels from the mouth. turned: 0 the AI, 1 Vamsi
+  /* "Transform to Vamsi": her digits swing over and land as the digits of his real face. That face is only fetched when somebody asks for it */
+  async function become(on) { wantHis = on; if (here > 0) go(0); if (on && !his) { try { const m = await import('./face.js'), f = await m.makeFace(); f.MOODS = m.MOODS; f.U.uTurn.value = 0; scene.add(f.group); face.aim(f.spots); renderer.compile(scene, camera); f.group.visible = false; his = f; } catch (e) { console.error(e); return; } }
+    gsap.to(turned, { v: wantHis ? 1 : 0, duration: calm ? .01 : 2.6, ease: 'none', overwrite: true }); if (on) setTimeout(() => feel('warm', 2200), calm ? 0 : 2400); }
+  document.addEventListener('turn', e => become(e.detail));
+  document.addEventListener('speak', e => { gsap.killTweensOf(talk); if (calm || !e.detail) { gsap.to(talk, { v: 0, duration: calm ? .01 : .4 }); return; } gsap.timeline().to(talk, { v: 1, duration: .25 }).to(talk, { v: 0, duration: .5 }, Math.max(.3, e.detail / 1000)); });
+  document.addEventListener('goto', e => { const i = chapters.findIndex(c => c.id === e.detail); if (i >= 0) { go(i, e.target.closest?.('a')); history.replaceState(null, '', '#' + e.detail); } });
+  /* small changes only: it settles back to a calm face each time */
+  let calmAt = 0; function feel(name, hold = 1600) { gsap.killTweensOf(face.mood); clearTimeout(calmAt); if (his) { gsap.killTweensOf(his.mood); gsap.to(his.mood, { ...his.MOODS[name], duration: calm ? .01 : .9, ease: 'sine.inOut' }); } gsap.to(face.mood, { ...MOODS[name], duration: calm ? .01 : .9, ease: 'sine.inOut' }); if (hold) calmAt = setTimeout(() => feel('neutral', 0), hold); }
 
-  /* ---- when someone asks a question in the chat, he thinks along: a thin slice of light passes through his face ---- */
-  function scan(on) { const u = face.U; gsap.killTweensOf([u.uScan, u.uScanOn]); if (calm) { u.uScanOn.value = 0; return; } if (on === 'wait') { gsap.fromTo(u.uScan, { value: 0 }, { value: 1, duration: 1.7, ease: 'sine.inOut', repeat: -1, yoyo: true }); gsap.to(u.uScanOn, { value: 1, duration: .3 }); }
+  /* ---- when someone asks a question, the face thinks along: a thin slice of light passes through it ---- */
+  function scan(on) { if (his) { his.U.uScan = face.U.uScan; his.U.uScanOn = face.U.uScanOn; } const u = face.U; gsap.killTweensOf([u.uScan, u.uScanOn]); if (calm) { u.uScanOn.value = 0; return; } if (on === 'wait') { gsap.fromTo(u.uScan, { value: 0 }, { value: 1, duration: 1.7, ease: 'sine.inOut', repeat: -1, yoyo: true }); gsap.to(u.uScanOn, { value: 1, duration: .3 }); }
     else if (on) { gsap.fromTo(u.uScan, { value: 0 }, { value: 1, duration: 1.5, ease: 'sine.inOut' }); gsap.fromTo(u.uScanOn, { value: 1 }, { value: 0, duration: .5, delay: 1.1, ease: 'sine.in' }); } else gsap.to(u.uScanOn, { value: 0, duration: .5 }); }
   document.addEventListener('ai', e => { if (e.detail === 'wait') { scan('wait'); feel('consider', 0); } else if (e.detail === 'answer') { scan(true); feel('notice', 1600); } else { scan(false); feel('neutral', 0); } });
 
@@ -118,7 +125,8 @@ async function start() {
   function measure() { centers = chapters.map(c => c.offsetTop + c.offsetHeight / 2); }
   function where() { const y = scrollY + innerHeight / 2; let i = centers.findIndex(c => c > y); if (i < 0) return centers.length - 1; if (!i) return 0; const f = (y - centers[i - 1]) / (centers[i] - centers[i - 1]); return i - 1 + smooth(clamp((f - .06) / .88, 0, 1)); }   // the blocks answer the first turn of the wheel
   function update(now) { if (!html.classList.contains('stage')) return; goal = where(); if (calm) goal = Math.round(goal); if (now) { gsap.killTweensOf(st); st.T = goal; } else gsap.to(st, { T: goal, duration: calm ? .01 : .38, ease: 'power2.out', overwrite: true });
-    const n = Math.round(goal); if (n !== here) { here = n; paint(scenes[n]); chapters.forEach((c, i) => { c.classList.toggle('on', i === n); c.classList.toggle('past', i < n); }); mark(n); leave(); } }
+    const n = Math.round(goal); if (n !== here) { here = n; paint(scenes[n]); chapters.forEach((c, i) => { c.classList.toggle('on', i === n); c.classList.toggle('past', i < n); }); mark(n); leave(); home(!n); } }
+  const home = on => { document.dispatchEvent(new CustomEvent('home', { detail: on })); room(); };
   ScrollTrigger.create({ start: 0, end: 'max', onUpdate: () => update() });
   const spotOf = i => Math.max(0, centers[i] - innerHeight / 2);
   /* next door: scroll there, and the blocks rebuild on the way. Further away: a soft bloom of colour grows from the button, the page changes behind it, and the robot settles in */
@@ -135,6 +143,9 @@ async function start() {
 
   function size() { const w = innerWidth, h = innerHeight; renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); measure(); }
   size(); addEventListener('resize', () => { size(); update(true); });
+  /* on narrow screens the face fills whatever is left between the header and the words */
+  const fit = { s: 0, y: 0 }; let floor = 0; function room() { const c = $('#vamsi .copy'), t = $('#chat'), flat = innerHeight <= 500; floor = flat ? innerHeight - 74 : Math.min(html.classList.contains('talked') ? innerHeight : c.offsetTop, t.hidden || !t.offsetHeight ? innerHeight : t.offsetTop); }
+  document.addEventListener('talksize', room); addEventListener('resize', () => requestAnimationFrame(room));
   const view = () => { const h = 2 * 17.5 * Math.tan(13 * Math.PI / 180), w = h * camera.aspect, stack = innerWidth <= 1080 || camera.aspect < 1.15; return { w, h, stack, s: stack ? Math.min(.8, w / 8.6, h / 13.2) : Math.min(.9, w / 14), y: stack ? h * .142 : .42 }; };
 
   /* ---- pointer: the lamp, his eyes, and blocks you can pull ---- */
@@ -186,11 +197,13 @@ async function start() {
   const ring = { t: 0, x: 0, y: 0, r: 1, ws: 1, wx: 0, wy: 0, spot: {}, place(id) { const k = fig.vamsi.ring[id], a = k / 12 * Math.PI * 2 + this.t * .13, g = this.spot, on = id === 'dotA' || id === 'dotB' ? .34 * this.r * .25 : 0, out = this.r * 1.47;
     g.x = (this.x + Math.cos(a) * out - this.wx) / this.ws; g.y = (this.y + Math.sin(a) * out - this.wy) / this.ws; g.z = (Math.sin(this.t * .7 + k * 1.9) * .16 * this.r + on) / this.ws; g.turn = a - Math.PI / 2; g.s = this.r * .235 / this.ws; return g; } };
   const P = {};
+  /* the words and the text of a page move up with every bit of scrolling, so it always feels like scrolling */
+  let rode = -1; function ride(T) { if (T === rode) return; rode = T; const i = Math.floor(T); chapters.forEach((c, n) => { if (Math.abs(n - T) < 2) c.style.setProperty('--d', (T - n).toFixed(4)); }); html.style.setProperty('--d0', Math.min(1, T).toFixed(4)); }
   function frame(now) { requestAnimationFrame(frame); if (document.hidden || !html.classList.contains('stage')) { last = now; return; }
     const dt = Math.min(.04, (now - last) / 1000); last = now; const t = now / 1000, v = view(), T = st.T, k = 1 - Math.exp(-dt * 7); ptr.idle += dt; ptr.speed *= Math.exp(-dt * 6);
     // blocks: glide to their place in the figure, with a loose spring for anything the visitor does to them
     const fi = clamp(Math.floor(T), 0, fits.length - 1), fa = fits[fi], fb = fits[Math.min(fi + 1, fits.length - 1)], ft = smooth(T - fi), ws = v.s * lerp(fa.s, fb.s, ft) * land.s, wy = v.y - lerp(fa.y, fb.y, ft) * ws; world.scale.setScalar(ws); world.position.set(v.stack ? 0 : lerp(fa.dx, fb.dx, ft), wy, 0); if (!calm) { world.rotation.y = lerp(world.rotation.y, ptr.x * .2, k); world.rotation.x = lerp(world.rotation.x, -ptr.y * .1, k); }
-    const place = v.stack ? { s: Math.min(.95, v.w / 4.2, v.h / 8.6), y: v.h * .1 } : { s: 1.2, y: -.35 }; const R = (v.stack ? Math.min(1.7, v.w * .28, v.h * .165) : 1.62) * land.s; Object.assign(ring, { t: calm ? 1.2 : t, r: R, x: v.stack ? 0 : -.75, y: v.stack ? v.h * .14 : .3, ws, wx: world.position.x, wy });
+    const top = innerHeight <= 500 ? 56 : 74, px = v.h / innerHeight, want = v.stack ? Math.min(.95, v.w / 4.1, Math.max(120, floor - top) * px / 4.35) : Math.min(1.2, v.w / 9.2), wantY = v.stack ? v.h / 2 - (top + floor) / 2 * px - .84 * want : -.35; if (!fit.s || calm) { fit.s = want; fit.y = wantY; } else { fit.s = lerp(fit.s, want, k * .6); fit.y = lerp(fit.y, wantY, k * .6); } const place = fit; ride(T); const R = (v.stack ? Math.min(1.7, v.w * .28, v.h * .165) : 1.62) * land.s; Object.assign(ring, { t: calm ? 1.2 : t, r: R, x: v.stack ? 0 : -.75, y: v.stack ? v.h * .14 : .3, ws, wx: world.position.x, wy });
     const near2 = clamp(1 - Math.abs(T - ME) / .6, 0, 1), pop = smooth(near2); disc.visible = pop > .002; disc.position.set(ring.x, ring.y, -.1); disc.scale.setScalar(Math.max(.001, R * pop)); if (!calm) { disc.rotation.y = lerp(disc.rotation.y, ptr.x * .3, k); disc.rotation.x = lerp(disc.rotation.x, -ptr.y * .18, k); }
     const at = scenes[Math.round(T)], over = drag ? drag.p : (T > .6 && !document.querySelector('.copy:hover') ? hit() : null); if (over !== hover) { hover = over; canvas.style.cursor = over ? 'grab' : ''; if (over) tone(over.k % 6); }
     bgc.set(at.bg);
@@ -205,18 +218,20 @@ async function start() {
     const named = here === ME && Math.abs(T - ME) < .12, text = named && chapters[ME].querySelector('.copy').getBoundingClientRect(); Object.entries(TAG).forEach(([id, g]) => { const on = named && (id in SKILLS[shown].on || (hover && (hover.id === id || (hover.id === 'dotA' && id === 'moon') || (hover.id === 'dotB' && id === 'flower')))); g.el.classList.toggle('on', !!on); if (!on) return;
       by[id].m.getWorldPosition(tmp); const dx = tmp.x - ring.x, dy = tmp.y - ring.y, l = Math.hypot(dx, dy) || 1; tmp.x += dx / l * ring.r * .42; tmp.y += dy / l * ring.r * .4; tmp.project(camera); const half = g.el.offsetWidth / 2 + 8, x = clamp((tmp.x * .5 + .5) * innerWidth, half, (v.stack ? innerWidth : text.left - 6) - half), y = clamp((-tmp.y * .5 + .5) * innerHeight, 82, v.stack ? text.top - 24 : innerHeight - 100); g.el.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px) translate(-50%, -50%)`; });
     // the face of zeros and ones: only in the opening
-    const gather = clamp(1 - T / .62, 0, 1) * wake.gather; faceOn = gather > .002; face.group.visible = faceOn;
+    const gather = clamp(1 - T / .62, 0, 1) * wake.gather; faceOn = gather > .002; face.group.visible = face.silk.visible = faceOn;
     if (faceOn) { const U = face.U;
-      face.group.scale.setScalar(place.s); face.group.position.set(0, place.y, 0);
-      const ink = here ? 1 : 0; U.uCrop.value = v.stack ? 600 : 760; U.uPaper.value = lerp(U.uPaper.value, ink, k); U.uBack.value.set(here ? at.bg : '#0B0D12'); U.uGrow.value = ink ? 1.6 : 1;
+      face.group.scale.setScalar(place.s); face.group.position.set(v.stack && innerHeight <= 500 ? -v.w * .045 : 0, place.y, 0);
+      const ink = here ? 1 : 0; U.uPaper.value = lerp(U.uPaper.value, ink, k); U.uBack.value.set(here ? at.bg : '#0B0D12');
       if (!calm && now > blinkAt) { blinkAt = now + 2600 + Math.random() * 3600; gsap.fromTo({ b: 0 }, { b: 0 }, { b: 1, duration: .085, yoyo: true, repeat: 1, onUpdate() { blink = this.targets()[0].b; }, onComplete() { blink = 0; } }); }
       if (!calm && now > stirAt) { stirAt = now + 6500 + Math.random() * 6000; feel(['notice', 'warm', 'consider'][Math.random() * 3 | 0], 1500 + Math.random() * 1200); }
       const near = Math.max(0, 1 - ptr.idle / 6), tx = lerp(Math.sin(t * .31) * .12, clamp(ptr.x * .34, -.3, .3), near), ty = lerp(0, clamp(-ptr.y * .16, -.16, .16), near) + face.mood.nod, slow = 1 - Math.exp(-dt * 3.2);
       face.group.rotation.y = lerp(face.group.rotation.y, calm ? .1 : tx, slow); face.group.rotation.x = lerp(face.group.rotation.x, calm ? 0 : ty + Math.sin(t * .9) * .008, slow); face.group.rotation.z = lerp(face.group.rotation.z, face.mood.tilt, slow);
-      face.sync(calm ? 0 : near * clamp(ptr.x * 1.3 - face.group.rotation.y, -.9, .9), calm ? 0 : near * clamp(-ptr.y * 1.1, -.7, .7)); U.uLidL.value = Math.max(U.uLidL.value, blink); U.uLidR.value = Math.max(U.uLidR.value, blink);
-      U.uGather.value = gather; U.uLight.value = wake.light; U.uTime.value = calm ? 0 : t; U.uTouch.value = calm ? 0 : clamp(ptr.speed * .3, 0, .2) + ptr.touch;
-      tmp.set(clamp(ptr.x * v.w * .42, -4.2, 4.2), Math.max(1.4, ptr.y * v.h * .3 + 2.2), 5); if (ptr.idle > 5 && !calm) tmp.set(-1 + Math.sin(t * .4) * 2.6, 2.6 + Math.cos(t * .3) * .7, 5); lamp.lerp(tmp, 1 - Math.exp(-dt * 4)); U.uLamp.value.copy(lamp);
- }
+      face.sync(calm ? 0 : near * clamp(ptr.x * 1.3 - face.group.rotation.y, -.9, .9), calm ? 0 : near * clamp(-ptr.y * 1.1, -.7, .7), blink, talk.v, talk.v * (.2 + .8 * Math.abs(Math.sin(t * 8.3) * Math.sin(t * 3.1 + 1))));
+      U.uGather.value = gather; face.silk.scale.copy(face.group.scale); face.silk.position.copy(face.group.position); face.silk.material.uniforms.uWide.value = v.stack ? .6 : 1; face.silk.material.uniforms.uFade.value = here ? 0 : gather * gather; U.uLight.value = wake.light; U.uTime.value = calm ? 0 : t; U.uTouch.value = calm ? 0 : clamp(ptr.speed * .3, 0, .2) + ptr.touch;
+      tmp.set(clamp(ptr.x * v.w * .42, -4.2, 4.2), Math.max(1.4, ptr.y * v.h * .3 + 2.2), 5); if (ptr.idle > 5 && !calm) tmp.set(-1 + Math.sin(t * .4) * 2.6, 2.6 + Math.cos(t * .3) * .7, 5); lamp.lerp(tmp, 1 - Math.exp(-dt * 4)); U.uLamp.value.copy(lamp); U.uTurn.value = turned.v; face.group.visible = turned.v < 1;
+      if (his) { his.group.visible = turned.v > .3; if (his.group.visible) { const H = his.U; ['scale', 'position', 'rotation'].forEach(p => his.group[p].copy(face.group[p])); ['uGather', 'uLight', 'uTime', 'uTouch', 'uPaper'].forEach(p => { H[p].value = U[p].value; }); H.uLamp.value.copy(lamp); H.uBack.value.copy(U.uBack.value); H.uTurn.value = turned.v; H.uCrop.value = v.stack ? 600 : 700; H.uGrow.value = ink ? 1.6 : 1;
+        his.sync(calm ? 0 : near * clamp(ptr.x * 1.3 - face.group.rotation.y, -.9, .9), calm ? 0 : near * clamp(-ptr.y * 1.1, -.7, .7)); H.uLidL.value = Math.max(H.uLidL.value, blink); H.uLidR.value = Math.max(H.uLidR.value, blink); } }
+ } else if (his) his.group.visible = false;
     renderer.render(scene, camera); }
 
   stage = { refresh(now) { ScrollTrigger.refresh(); measure(); here = -1; update(now); }, st, face, pieces, feel }; window.__stage = stage;
