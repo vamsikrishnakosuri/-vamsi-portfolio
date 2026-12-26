@@ -38,10 +38,18 @@ const MENU = {   // plain, familiar signs: the strange things happen on the page
   teach: ['Teach', '<path d="M2 9.500 12 5l10 4.500L12 14zM6.500 12v4.500c3 2.500 8 2.500 11 0V12M22 9.500V15"/>'],
   vamsi: ['About', '<circle class="o" cx="12" cy="8" r="4"/><path d="M4.500 20.500c0-4.500 3.300-7 7.500-7s7.500 2.500 7.500 7"/>'],
   write: ['Write', '<path d="M3 6h18v13H3zM3.500 6.500 12 13l8.500-6.500"/>'] };
-const GROUPS = { listen: 'Research', press: 'Research', focus: 'Research', read: 'Research', look: 'Projects', meet: 'Projects' }, group = i => GROUPS[scenes[i]?.key];   // neighbours of one kind share a tinted box in the menu
-$('#rail').innerHTML = chapters.map((c, i) => { const [n, d] = MENU[scenes[i].key], g = group(i), first = g && g !== group(i - 1), last = g && g !== group(i + 1); return `${first ? `<div class="set" role="group" aria-label="${g}"><i aria-hidden="true">${g}</i>` : ''}<a href="#${c.id}"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">${d}</svg><b>${n}</b></a>${last ? '</div>' : ''}`; }).join('');
+// Research and Projects are blocks in the menu. Each is one button until you are inside it, then it opens around its pages the way a code block holds what is in it
+const GROUPS = {
+  Research: { on: ['listen', 'press', 'focus', 'read'], icon: '<path d="M9.500 3.500h5M10.500 3.500v6L5 18.500a1.500 1.500 0 0 0 1.300 2.200h11.400a1.500 1.500 0 0 0 1.300-2.200L13.500 9.500v-6M7.800 14.500h8.400"/>' },
+  Projects: { on: ['look', 'meet'], icon: '<path d="M12 3.500 20 8v8.500L12 21l-8-4.500V8zM4 8l8 4.500L20 8M12 12.500V21"/>' } };
+const item = (href, name, d, attrs) => `<a href="#${href}" ${attrs}><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">${d}</svg><b>${name}</b></a>`;
+$('#rail').innerHTML = chapters.map((c, i) => { const key = scenes[i].key, [n, d] = MENU[key], [name, g] = Object.entries(GROUPS).find(([, g]) => g.on.includes(key)) || [], page = item(c.id, n, d, 'class="page"');
+  return !g ? page : (key === g.on[0] ? `<div class="set" id="set${name}" role="group" aria-label="${name}">${item(c.id, name, g.icon, 'class="head" aria-expanded="false"')}<div class="in"><div>` : '') + page + (key === g.on.at(-1) ? '</div></div></div>' : ''); }).join('');
 chapters.forEach((c, i) => { if (i && !scenes[i].ring) $('.word', c).insertAdjacentHTML('afterend', `<div class="glyph">${flat(scenes[i])}</div>`); });
-const railLinks = $$('#rail a');
+const railLinks = $$('#rail .page');
+function mark(n) { railLinks.forEach((a, i) => i === n ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current')); const now = railLinks[n], r = $('#rail');
+  $$('#rail .set').forEach(s => { const open = s.contains(now) || !!$('.page:focus-visible', s); s.classList.toggle('open', open); $('.head', s).setAttribute('aria-expanded', open); });
+  const centre = () => { const b = r.getBoundingClientRect(), set = now.closest('.set'), a = (set && set.offsetWidth <= b.width ? set : now).getBoundingClientRect(); r.scrollTo({ left: r.scrollLeft + a.left - b.left - (b.width - a.width) / 2, behavior: calm ? 'auto' : 'smooth' }); }; centre(); clearTimeout(mark.t); mark.t = setTimeout(centre, calm ? 30 : 460); }
 
 /* ---- sound: one plucked note per nesting level ---- */
 let audio = null, soundOn = false;
@@ -54,7 +62,7 @@ let stage = null;
 $('#plain').onclick = e => { const on = html.classList.contains('stage'); html.classList.toggle('stage', !on); press(e.currentTarget, on); if (on) paint(fig.read); else if (stage) stage.refresh(true); scrollTo(0, 0); };
 $('#motion').onclick = e => { calm = !calm; html.classList.toggle('calm', calm); press(e.currentTarget, !calm, calm ? 'Motion off' : 'Motion on'); };
 if (calm) { html.classList.add('calm'); press($('#motion'), false, 'Motion off'); }
-function paint(s) { html.style.setProperty('--bg', s.bg); html.style.setProperty('--ink', s.ink); html.style.setProperty('--wc', s.wc); $('meta[name=theme-color]').content = s.bg; }
+function paint(s) { html.classList.toggle('dark', s.ink === '#F7F4EC'); html.style.setProperty('--bg', s.bg); html.style.setProperty('--ink', s.ink); html.style.setProperty('--wc', s.wc); $('meta[name=theme-color]').content = s.bg; }
 
 /* ---- giant words: as wide as the screen allows ---- */
 function fitWords() { const g = document.createElement('canvas').getContext('2d'); g.font = '800 100px "Atkinson Hyperlegible Next", system-ui, sans-serif';
@@ -110,7 +118,7 @@ async function start() {
   function measure() { centers = chapters.map(c => c.offsetTop + c.offsetHeight / 2); }
   function where() { const y = scrollY + innerHeight / 2; let i = centers.findIndex(c => c > y); if (i < 0) return centers.length - 1; if (!i) return 0; const f = (y - centers[i - 1]) / (centers[i] - centers[i - 1]); return i - 1 + smooth(clamp((f - .3) / .4, 0, 1)); }
   function update(now) { if (!html.classList.contains('stage')) return; goal = where(); if (calm) goal = Math.round(goal); if (now) { gsap.killTweensOf(st); st.T = goal; } else gsap.to(st, { T: goal, duration: calm ? .01 : .55, ease: 'power2.out', overwrite: true });
-    const n = Math.round(goal); if (n !== here) { here = n; paint(scenes[n]); chapters.forEach((c, i) => { c.classList.toggle('on', i === n); c.classList.toggle('past', i < n); }); railLinks.forEach((a, i) => { if (i === n) { a.setAttribute('aria-current', 'true'); const r = $('#rail'); r.scrollTo({ left: a.offsetLeft - (r.clientWidth - a.offsetWidth) / 2, behavior: calm ? 'auto' : 'smooth' }); } else a.removeAttribute('aria-current'); }); leave(); } }
+    const n = Math.round(goal); if (n !== here) { here = n; paint(scenes[n]); chapters.forEach((c, i) => { c.classList.toggle('on', i === n); c.classList.toggle('past', i < n); }); mark(n); leave(); } }
   ScrollTrigger.create({ start: 0, end: 'max', onUpdate: () => update() });
   const spotOf = i => Math.max(0, centers[i] - innerHeight / 2);
   /* next door: scroll there, and the blocks rebuild on the way. Further away: a soft bloom of colour grows from the button, the page changes behind it, and the robot settles in */
@@ -120,7 +128,7 @@ async function start() {
     const again = hop; if (again) again.kill(); hop = gsap.timeline({ onComplete() { hop = null; } });
     if (again) hop.to(bloom, { opacity: 1, duration: .14 }); else { const b = from ? from.getBoundingClientRect() : { left: innerWidth / 2, top: innerHeight, width: 0, height: 0 }; hop.set(bloom, { x: b.left + b.width / 2, y: b.top + b.height / 2, scale: 0, opacity: 1 }).to(bloom, { scale: Math.hypot(innerWidth, innerHeight) / 120, duration: .36, ease: 'power2.in' }); }
     hop.add(() => { hop.landed = true; html.classList.add('hopping'); setTimeout(() => html.classList.remove('hopping'), 80); scrollTo({ top: spotOf(to), behavior: 'instant' }); here = -1; update(true); land.s = .84; }).to(land, { s: 1, duration: .75, ease: 'back.out(1.7)' }).to(bloom, { opacity: 0, duration: .42, ease: 'sine.inOut' }, '<.04').set(bloom, { scale: 0 }); }
-  railLinks.forEach((a, i) => { a.onclick = e => { if (!html.classList.contains('stage')) return; e.preventDefault(); go(i, a); history.replaceState(null, '', a.hash); }; });
+  $$('#rail a').forEach(a => { const i = chapters.findIndex(c => '#' + c.id === a.hash); a.onclick = e => { if (!html.classList.contains('stage')) return; e.preventDefault(); go(i, a); history.replaceState(null, '', a.hash); }; });
   $$('a[href^="#"]:not(#rail a)').forEach(a => a.addEventListener('click', e => { if (!html.classList.contains('stage')) return; const i = chapters.findIndex(c => '#' + c.id === a.hash); if (i >= 0) { e.preventDefault(); go(i, a); chapters[i].querySelector('.copy a, .copy button')?.focus({ preventScroll: true }); } }));
   // tabbing into a chapter brings it on stage
   chapters.forEach((c, i) => c.addEventListener('focusin', () => { if (html.classList.contains('stage') && Math.round(where()) !== i) go(i); }));
