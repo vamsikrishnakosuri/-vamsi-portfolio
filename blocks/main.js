@@ -116,8 +116,8 @@ async function start() {
   /* ---- where we are in the story: T runs 0, 1, 2 ... one whole number per chapter, resting on each ---- */
   const st = { T: 0 }; let centers = [], here = -1, goal = 0;
   function measure() { centers = chapters.map(c => c.offsetTop + c.offsetHeight / 2); }
-  function where() { const y = scrollY + innerHeight / 2; let i = centers.findIndex(c => c > y); if (i < 0) return centers.length - 1; if (!i) return 0; const f = (y - centers[i - 1]) / (centers[i] - centers[i - 1]); return i - 1 + smooth(clamp((f - .3) / .4, 0, 1)); }
-  function update(now) { if (!html.classList.contains('stage')) return; goal = where(); if (calm) goal = Math.round(goal); if (now) { gsap.killTweensOf(st); st.T = goal; } else gsap.to(st, { T: goal, duration: calm ? .01 : .55, ease: 'power2.out', overwrite: true });
+  function where() { const y = scrollY + innerHeight / 2; let i = centers.findIndex(c => c > y); if (i < 0) return centers.length - 1; if (!i) return 0; const f = (y - centers[i - 1]) / (centers[i] - centers[i - 1]); return i - 1 + smooth(clamp((f - .06) / .88, 0, 1)); }   // the blocks answer the first turn of the wheel
+  function update(now) { if (!html.classList.contains('stage')) return; goal = where(); if (calm) goal = Math.round(goal); if (now) { gsap.killTweensOf(st); st.T = goal; } else gsap.to(st, { T: goal, duration: calm ? .01 : .38, ease: 'power2.out', overwrite: true });
     const n = Math.round(goal); if (n !== here) { here = n; paint(scenes[n]); chapters.forEach((c, i) => { c.classList.toggle('on', i === n); c.classList.toggle('past', i < n); }); mark(n); leave(); } }
   ScrollTrigger.create({ start: 0, end: 'max', onUpdate: () => update() });
   const spotOf = i => Math.max(0, centers[i] - innerHeight / 2);
