@@ -1,24 +1,32 @@
 /* The conversation with MAI, Vamsi's AI. Her name is said like "my". On the front page it stands beside her face; on every other page the same talk waits behind a small glossy ball.
    Common questions are answered from answers.js at once. Everything else goes to the AI model. */
 import * as THREE from 'three';
-import { ANSWERS, GREETING, PAGES, HERE, findAnswer, turnOf, pageOf, heard } from './answers.js';
+import { ANSWERS, GREETING, PAGES, HERE, LINES, findAnswer, turnOf, pageOf, heard, clipOf } from './answers.js';
+import { Ear as OwnEar, canRecord } from './ear.js';
 
 const $ = (s, r = document) => r.querySelector(s), html = document.documentElement, still = () => html.classList.contains('calm'), tell = (name, detail) => document.dispatchEvent(new CustomEvent(name, { detail }));
 const orb = $('#orb'), panel = $('#chat'), list = $('#msgs'), form = $('#ask'), q = $('#q'), chips = $('#asks'), log = []; let turn = 0, busy = 0, docked = false, him = false;
-const Ear = window.SpeechRecognition || window.webkitSpeechRecognition, mic = $('#mic'), HELLO = Ear ? GREETING.talk : GREETING.type; let last = HELLO;
+const Built = window.SpeechRecognition || window.webkitSpeechRecognition; let own = canRecord() && (!Built || /Apple/.test(navigator.vendor));   // own: record the question ourselves (see ear.js)
+const Ear = Built || own, mic = $('#mic'), HELLO = Ear ? GREETING.talk : GREETING.type; let last = HELLO;
 
-/* ---- her voice: the browser's own speech, free and only when the visitor turns sound on ---- */
+/* ---- her voice, only when the visitor turns sound on: recordings for everything written ahead (the same warm voice on every device), the browser's own speech for what the AI writes live ---- */
+const box = new Audio(), NOTHING = 'data:audio/wav;base64,' + btoa('RIFF\xb4\x01\0\0WAVEfmt \x10\0\0\0\x01\0\x01\0\x40\x1f\0\0\x40\x1f\0\0\x01\0\x08\0data\x90\x01\0\0' + '\x80'.repeat(400));   // a blink of silence: playing it inside the press allows her voice later
+ let clips = {}; box.preload = 'auto'; setTimeout(() => import('./clips.json').then(m => { clips = m.default; }).catch(() => {}), 1200);
 const synth = window.speechSynthesis, soundBtn = $('#sound'), voiceBtn = $('#voice'), aloud = () => soundBtn.getAttribute('aria-pressed') === 'true'; let voice = null, saying = [];
 const LIKED = [/\b(aria|jenny|ava|emma|michelle)\b.*(natural|online)/i, /\b(samantha|ava|allison|zoe|susan)\b/i, /google us english/i, /\b(zira|aria|jenny|hazel|susan|libby|sonia|karen|moira|tessa|serena|kate|victoria|fiona|heera|neerja|catherine|linda)\b/i, /female|woman/i], MALE = /\b(david|mark|guy|daniel|alex|fred|george|james|ryan|rishi|ravi|aaron|arthur|gordon|christopher|eric|roger|steffan|andrew|brian|tom|oliver|lee|albert|ralph|junior|male)\b/i;
 const bad = new Set(), LOUD = v => v && /google/i.test(v.name);   // bad: voices that stayed silent on this device
-function findVoice() { const en = synth ? synth.getVoices().filter(v => /^en/i.test(v.lang) && !bad.has(v.name)) : []; voice = null; for (const want of LIKED) { voice = en.find(v => want.test(v.name)); if (voice) break; } voice = voice || en.find(v => !MALE.test(v.name)) || null; voiceBtn.hidden = !synth; }
-if (synth) { findVoice(); synth.addEventListener?.('voiceschanged', findVoice); addEventListener('pagehide', () => synth.cancel()); }
+function findVoice() { const en = synth ? synth.getVoices().filter(v => /^en/i.test(v.lang) && !bad.has(v.name)) : []; voice = null; for (const want of LIKED) { voice = en.find(v => want.test(v.name)); if (voice) break; } voice = voice || en.find(v => !MALE.test(v.name)) || null; voiceBtn.hidden = false; }
+voiceBtn.hidden = false; if (synth) { findVoice(); synth.addEventListener?.('voiceschanged', findVoice); addEventListener('pagehide', () => synth.cancel()); }
 /* iPhones tie all sound to one "audio session". After the microphone it stays in call mode (very quiet, from the earpiece), and otherwise the silent switch mutes it. 'playback' means: this is something to listen to, use the speaker */
 const session = type => { try { if (navigator.audioSession) navigator.audioSession.type = type; } catch (e) { /* not every browser has it */ } };
 let guard = 0, told = false, quietAt = 0;   // quietAt: when the voice was last cut off or the microphone closed
 function cut() { if (synth.speaking || synth.pending) { synth.cancel(); quietAt = Math.max(quietAt, performance.now() + 60); } }
-function hush() { clearTimeout(guard); saying = []; if (synth) cut(); tell('speak', 0); }
-function speak(text) { last = text; hush(); list.querySelector('.hearit')?.remove(); if (!synth) { again(); return; } if (!aloud()) { offer(); again(); return; } begin(text); }
+function hush() { clearTimeout(guard); saying = []; box.onplaying = box.onended = box.onerror = null; if (!box.paused) box.pause(); if (synth) cut(); tell('speak', 0); }
+function speak(text) { last = text; hush(); list.querySelector('.hearit')?.remove(); if (!aloud()) { offer(); again(); return; } const id = clipOf(text); if (clips[id]) play(text, id); else if (synth) begin(text); else again(); }
+/* a recording. If it can't be played, the browser's voice takes over */
+function play(text, id) { const mine = saying = [id]; let begun = false; const end = () => { if (saying !== mine) return; hush(); again(); }, other = () => { if (saying !== mine || begun) return; hush(); if (synth) begin(text); else again(); };
+  session('playback'); const go = () => { if (saying !== mine) return; box.onplaying = () => { if (begun || saying !== mine) return; begun = true; clearTimeout(guard); guard = setTimeout(end, clips[id][0].length * 50 + 6000); tell('speak', { text, clip: clips[id], clock: () => box.currentTime }); }; box.onended = end; box.onerror = other;
+    box.src = `/voice/${id}.mp3`; guard = setTimeout(other, 6000); box.play().catch(other); }, rest = quietAt - performance.now(); if (rest > 0) setTimeout(go, rest); else go(); }
 /* sentence by sentence: long texts get cut off in some browsers. A voice that doesn't start is swapped for the next one, so she never goes quiet without a word */
 function begin(text) { const mine = saying = (text.replace(/\bMAI\b/g, 'My').replace(/@/g, ' at ').match(/[^.!?]+(?:[.!?](?!\s|$)[^.!?]*)*[.!?]*/g) || [text]).map(t => Object.assign(new SpeechSynthesisUtterance(t.trim()), { lang: 'en-US', pitch: 1.04, rate: .98 }, voice ? { voice, lang: voice.lang } : {}));
   let started = false; const quick = LOUD(voice), done = () => { if (saying !== mine) return; clearTimeout(guard); saying = []; tell('speak', 0); again(); };
@@ -43,12 +51,14 @@ function light() { const on = talking || !!ear; html.classList.toggle('hearing',
 function endTalk() { talking = false; if (ear) { const e = ear; ear = null; e.abort(); q.value = ''; tell('ai', 'idle'); } light(); }
 function again() { if (!talking) return; const now = turn; setTimeout(() => { if (talking && !ear && now === turn) listen(false); }, aloud() ? 250 : 1200); }   // never while she speaks, or she would hear herself
 function listen(first) { hush(); if (first && !aloud()) soundBtn.click();   // pressing Talk always means hearing her
-   session('auto'); if (first && synth) { const u = new SpeechSynthesisUtterance(' '); u.volume = 0; synth.speak(u); }   // phones only allow a voice that starts from a press
-  const e = ear = new Ear(); let text = '', why = ''; e.lang = 'en-US'; e.interimResults = true; e.maxAlternatives = 1; light(); tell('ai', 'hear'); const quiet = setTimeout(() => { if (!text) e.stop(); }, 10000);
+   session(own ? 'play-and-record' : 'auto'); if (first) { box.src = NOTHING; box.play().catch(() => {}); } if (first && synth) { const u = new SpeechSynthesisUtterance(' '); u.volume = 0; synth.speak(u); }   // phones only allow a voice that starts from a press
+  const e = ear = own ? new OwnEar() : new Built(); let text = '', why = ''; e.lang = 'en-US'; e.interimResults = true; e.maxAlternatives = 1; light(); tell('ai', 'hear'); const quiet = own ? 0 : setTimeout(() => { if (!text) e.stop(); }, 10000);
+  e.onheard = () => { if (ear !== e) return; mic.classList.remove('ear'); q.placeholder = 'One moment...'; tell('ai', 'wait'); };
   e.onresult = r => { text = [...r.results].map(x => x[0].transcript).join(' '); q.value = text; if (r.results[r.results.length - 1]?.isFinal) e.stop(); }; e.onerror = x => { why = x.error; };
-  e.onend = () => { clearTimeout(quiet); e.onend = e.onerror = e.onresult = null; try { e.abort(); } catch (x) { /* already closed */ } if (ear !== e) return; ear = null; quietAt = performance.now() + (navigator.audioSession ? 400 : 80); q.value = ''; tell('ai', 'idle'); const t = heard(text); if (t && !/^(stop|stop (it|listening|talking)|that'?s (all|it)|no,? thanks?( you)?)[.!]?$/i.test(t)) { light(); ask(t, true); return; }
+  e.onend = () => { clearTimeout(quiet); e.onend = e.onerror = e.onresult = null; try { e.abort(); } catch (x) { /* already closed */ } if (ear !== e) return; ear = null; quietAt = performance.now() + (own ? 0 : 80); q.value = ''; tell('ai', 'idle'); const t = heard(text); if (t && !/^(stop|stop (it|listening|talking)|that'?s (all|it)|no,? thanks?( you)?)[.!]?$/i.test(t)) { light(); ask(t, true); return; }
+    if (!own && canRecord() && /network|service-not-allowed/.test(why) && talking) { own = true; listen(first); return; }   // the built-in listener is not available here: use ours
     const asked = talking; talking = false; light(); if (t || !first || !asked) return;
-    say(/not-allowed|service-not-allowed|audio-capture/.test(why) ? "I can't hear you yet. Allow the microphone for this page in your browser, then press Talk again. You can also type your question." : why === 'network' ? "Listening doesn't work in this browser right now. Type your question and I'll answer it." : "I didn't catch that. Press Talk and ask me again."); };
+    say(/not-allowed|service-not-allowed|audio-capture/.test(why) ? LINES.nomic : why === 'network' ? LINES.noear : LINES.again); };
   try { e.start(); } catch (x) { clearTimeout(quiet); ear = null; talking = false; tell('ai', 'idle'); light(); } }
 function say(text) { put('ai', text); html.classList.add('talked'); speak(text); }
 mic.onclick = () => { if (ear) { talking = false; ear.stop(); } else if (talking) { turn++; hush(); list.querySelector('.wait')?.remove(); busy = 0; tell('ai', 'idle'); endTalk(); } else { talking = true; listen(true); } }; q.addEventListener('input', slot); html.classList.toggle('noear', !Ear); light();
@@ -65,14 +75,14 @@ function put(kind, text, page) { const p = document.createElement('p'); p.classN
 function answer(text, page, mine, wait) { log.push({ role: 'assistant', content: text }); busy = 0; tell('ai', 'answer'); setTimeout(() => { if (mine !== turn) return; put('ai', text, page); speak(text); }, still() ? 0 : wait); }
 async function ask(text, spoken) { if (!spoken) endTalk(); const mine = ++turn, page = pageOf(text), move = page ? null : turnOf(text), ready = move ? null : findAnswer(text); hush(); list.querySelector('.wait')?.remove(); html.classList.add('talked'); put('you', text); log.push({ role: 'user', content: text });
   if (page) { const all = [...document.querySelectorAll('.ch')].map(c => c.id), at = all.indexOf($('.ch.on')?.id), to = page === 'next' ? all[Math.min(all.length - 1, at + 1)] : page; endTalk(); if (!docked) show(false);   // "show me his research": she takes you there and says where you are
-    if (html.classList.contains('stage')) tell('goto', to); else location.hash = to; answer(HERE[to] || "Here's the next page.", null, mine, 0); return; }
-  if (move) { if (!html.classList.contains('stage')) { answer("That only works on the 3D page. Turn off Plain text at the top, then ask me again.", null, mine, 0); return; }
-    if (!docked) show(false); if (him !== (move === 'him')) { him = !him; tell('turn', him); label(); } answer(him ? "Here he is: Vamsi's real face, drawn from his photo in zeros and ones. It's still me talking, the AI. Say \"turn back\" and I'll return." : "I'm back. What else would you like to know about Vamsi?", him ? 'me' : null, mine, 900); return; }
+    if (html.classList.contains('stage')) tell('goto', to); else location.hash = to; answer(HERE[to] || LINES.next, null, mine, 0); return; }
+  if (move) { if (!html.classList.contains('stage')) { answer(LINES.plain, null, mine, 0); return; }
+    if (!docked) show(false); if (him !== (move === 'him')) { him = !him; tell('turn', him); label(); } answer(him ? LINES.him : LINES.her, him ? 'me' : null, mine, 900); return; }
   if (ready) { answer(ready.say, ready.go, mine, 260); return; }
   const wait = put('ai wait', 'Thinking'); list.scrollTop = list.scrollHeight; busy = 1; tell('ai', 'wait'); let out = '';
   try { const r = await fetch('/api/chat', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ as: 'ai', messages: log.slice(-8) }), signal: AbortSignal.timeout(20000) }); out = r.ok ? (await r.json()).reply : ''; } catch (e) { out = ''; }
   if (mine !== turn) return; wait.remove(); busy = 0; tell('ai', 'idle'); if (out) log.push({ role: 'assistant', content: out }); else log.pop();
-  const near = findAnswer(text, true); out = out || near?.say || "I can't reach that answer right now. Try one of the questions below, or email kosurivamsi5@gmail.com."; put('ai', out, near?.go); speak(out); }
+  const near = findAnswer(text, true); out = out || near?.say || LINES.lost; put('ai', out, near?.go); speak(out); }
 const queue = ANSWERS.filter(a => a.start), chip = () => { const b = document.createElement('button'); b.type = 'button'; chips.append(b); return b; };   // two questions at a time: the one you ask makes room for the next
 for (let i = 0; i < 2; i++) { const b = chip(); let a = queue.shift(); b.textContent = a.ask; b.onclick = () => { const now = a; queue.push(a); a = queue.shift(); b.textContent = a.ask; ask(now.ask); }; }
 const swap = chip(), label = () => { swap.textContent = him ? 'Turn back' : 'Transform to Vamsi'; }; swap.onclick = () => ask(swap.textContent); label();

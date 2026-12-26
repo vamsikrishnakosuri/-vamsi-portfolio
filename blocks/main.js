@@ -111,7 +111,7 @@ async function start() {
   async function become(on) { wantHis = on; if (here > 0) go(0); if (on && !his) { try { const m = await import('./face.js'), f = await m.makeFace(); f.MOODS = m.MOODS; f.U.uTurn.value = 0; scene.add(f.group); face.aim(f.spots); renderer.compile(scene, camera); f.group.visible = false; his = f; } catch (e) { console.error(e); return; } }
     gsap.to(turned, { v: wantHis ? 1 : 0, duration: calm ? .01 : 2.6, ease: 'none', overwrite: true }); if (on) setTimeout(() => feel('warm', 2200), calm ? 0 : 2400); }
   document.addEventListener('turn', e => become(e.detail));
-  document.addEventListener('speak', e => { gsap.killTweensOf(talk); if (e.detail) lips.say(e.detail.text, e.detail.quick); else lips.stop(); if (calm || !e.detail) { gsap.to(talk, { v: 0, duration: calm ? .01 : .4 }); return; } gsap.timeline().to(talk, { v: 1, duration: .25 }).to(talk, { v: 0, duration: .5 }, 1 + e.detail.text.length / 9); });
+  document.addEventListener('speak', e => { gsap.killTweensOf(talk); if (e.detail?.clip) lips.clip(e.detail.clip, e.detail.clock); else if (e.detail) lips.say(e.detail.text, e.detail.quick); else lips.stop(); if (calm || !e.detail) { gsap.to(talk, { v: 0, duration: calm ? .01 : .4 }); return; } gsap.timeline().to(talk, { v: 1, duration: .25 }).to(talk, { v: 0, duration: .5 }, 1 + e.detail.text.length / 9); });
   document.addEventListener('word', e => lips.word(e.detail));
   document.addEventListener('goto', e => { const i = chapters.findIndex(c => c.id === e.detail); if (i >= 0) { go(i, e.target.closest?.('a')); history.replaceState(null, '', '#' + e.detail); } });
   /* small changes only: it settles back to a calm face each time */
