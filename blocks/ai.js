@@ -1,6 +1,6 @@
 /* The AI on the front page: a friendly face made of zeros and ones, with a little silk of digits moving behind it.
    She is not a real person. The portrait behind her was generated for this site, and ai.webp holds what the page needs from it: brightness,
-   depth, outline and the red of the lips, as four grey pictures in one. About 30,000 digits sit on that relief. Eyes, lids and brows move. The lips never do: moving lips looked creepy.
+   depth, outline and the red of the lips, as four grey pictures in one. About 30,000 digits sit on that relief. Eyes, lids, brows and lips move; the lips only while her voice is really heard.
    Distances are picture pixels, y pointing down, the same as in face.js, so the digits can turn into Vamsi's face. */
 import * as THREE from 'three';
 import faceUrl from './ai.webp';
@@ -21,7 +21,7 @@ float hash(float n) { return fract(sin(n * 91.3458) * 47453.5453); }`;
 
 /* the moving parts, shared by the digits and by the solid head behind them */
 const MOVE = /* glsl */`
-uniform float uLid, uBrow; uniform vec2 uLook;
+uniform float uLid, uBrow; uniform vec2 uLook, uMouth;
 float bump(vec2 p, vec2 c, vec2 r) { vec2 d = (p - c) / r; return exp(-dot(d, d)); }
 void eye(inout vec3 p, inout float lum, vec2 c) {
   vec2 d = p.xy - c; float across = exp(-pow(d.x / 20., 4.)); vec2 g = d - uLook * vec2(5., 3.); p.xy += uLook * vec2(5., 3.) * exp(-dot(g, g) / 120.) * step(abs(d.y), 9.);
@@ -32,6 +32,11 @@ void eye(inout vec3 p, inout float lum, vec2 c) {
 }
 void move(inout vec3 p, inout float lum) {
   eye(p, lum, vec2(267., 300.)); eye(p, lum, vec2(373., 300.));
+  // speaking: the smile relaxes, the lips part in the middle, the lower one and the chin drop a little
+  float x = p.x - 320., line = 408. - x * x * .0061, d = p.y - line, w = 40. - uMouth.y * 13., q = clamp(1. - x * x / (w * w), 0., 1.), across = q * q * (3. - 2. * q), around = exp(-d * d / 500.) * exp(-pow(x / 72., 4.));
+  float gap = across * uMouth.x * exp(-d * d / 7.); lum = mix(lum, .1, gap * .85);
+  p.y += uMouth.x * mix(-across * 1.5 * exp(min(d, 0.) / 8.), across * 6.5 * exp(-max(d, 0.) / 20.) + 4. * exp(-pow(x / 95., 4.)) * smoothstep(0., 48., d), smoothstep(-2.6, 2.6, d));
+  p.y += min(1., uMouth.x * 1.6) * x * x * .0021 * around; p.x -= x * (uMouth.x * .05 + uMouth.y * .12) * around;
 }`;
 
 export async function makeAI() {
@@ -55,7 +60,7 @@ export async function makeAI() {
 
   const m = { ...MOODS.neutral };       // the mood being shown, eased by whoever drives it
   const U = {
-    uTime: { value: 0 }, uGather: { value: 1 }, uLight: { value: 1 }, uGlow: { value: .8 }, uPaper: { value: 0 }, uLid: { value: 1 }, uBrow: { value: 0 }, uTalk: { value: 0 }, uTouch: { value: 0 }, uTurn: { value: 0 }, uAtlas: { value: tex },
+    uTime: { value: 0 }, uGather: { value: 1 }, uLight: { value: 1 }, uGlow: { value: .8 }, uPaper: { value: 0 }, uLid: { value: 1 }, uBrow: { value: 0 }, uTalk: { value: 0 }, uTouch: { value: 0 }, uTurn: { value: 0 }, uMouth: { value: new THREE.Vector2() }, uAtlas: { value: tex },
     uScan: { value: 0 }, uScanOn: { value: 0 }, uLook: { value: new THREE.Vector2() }, uLamp: { value: new THREE.Vector3(-3, 3, 6) }, uBack: { value: new THREE.Color('#0B0D12') }, uShape: { value: null }, uCenter: { value: new THREE.Vector2(...CENTER) },
   };
   const shape = new THREE.Texture(img); shape.flipY = false; shape.needsUpdate = true; U.uShape.value = shape;
@@ -127,5 +132,5 @@ export async function makeAI() {
   return { group, silk, U, mood: m, count: n,
     /* where the points land when they become somebody: both faces are walked from the top down, so no digit has to cross the head */
     aim(spots) { const far = spots.length / 3, rank = (arr, len) => Array.from({ length: len }, (_, i) => i).sort((i, j) => (Math.round(arr[i * 3 + 1] / 9) - Math.round(arr[j * 3 + 1] / 9)) || arr[i * 3] - arr[j * 3]); const from = rank(pos, n), dest = rank(spots, far); from.forEach((i, k) => { const j = dest[Math.floor(k * far / n)] * 3; to[i * 3] = spots[j]; to[i * 3 + 1] = spots[j + 1]; to[i * 3 + 2] = spots[j + 2]; }); goal.needsUpdate = true; },
-    sync(lookX, lookY, blink = 0, talk = 0) { U.uLid.value = Math.max(m.lid, blink); U.uBrow.value = m.brow; U.uGlow.value = m.glow; U.uTalk.value = talk; U.uLook.value.set(Math.max(-1.1, Math.min(1.1, lookX + m.lookX)), Math.max(-1, Math.min(1, lookY + m.lookY))); } };
+    sync(lookX, lookY, blink = 0, talk = 0, mouth = null) { if (mouth) U.uMouth.value.set(mouth.open, mouth.round); U.uLid.value = Math.max(m.lid, blink); U.uBrow.value = m.brow; U.uGlow.value = m.glow; U.uTalk.value = talk; U.uLook.value.set(Math.max(-1.1, Math.min(1.1, lookX + m.lookX)), Math.max(-1, Math.min(1, lookY + m.lookY))); } };
 }

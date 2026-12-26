@@ -6,6 +6,7 @@ import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { PIECES, FIGURES, toPath } from './pieces.js';
 import { makeAI, MOODS } from './ai.js';
+import { makeLips } from './lips.js';
 import portraitUrl from './portrait.jpg';
 gsap.registerPlugin(ScrollTrigger);
 
@@ -105,12 +106,13 @@ async function start() {
   /* the face */
   const face = await makeAI(); scene.add(face.group, face.silk);
   let faceOn = true;
-  const talk = { v: 0 }, turned = { v: 0 }; let his = null, wantHis = false;   // talk: how strongly light travels across the face, only while her voice is really heard. turned: 0 the AI, 1 Vamsi
+  const lips = makeLips(), talk = { v: 0 }, turned = { v: 0 }; let his = null, wantHis = false;   // talk: how strongly light travels across the face, only while her voice is really heard. turned: 0 the AI, 1 Vamsi
   /* "Transform to Vamsi": her digits swing over and land as the digits of his real face. That face is only fetched when somebody asks for it */
   async function become(on) { wantHis = on; if (here > 0) go(0); if (on && !his) { try { const m = await import('./face.js'), f = await m.makeFace(); f.MOODS = m.MOODS; f.U.uTurn.value = 0; scene.add(f.group); face.aim(f.spots); renderer.compile(scene, camera); f.group.visible = false; his = f; } catch (e) { console.error(e); return; } }
     gsap.to(turned, { v: wantHis ? 1 : 0, duration: calm ? .01 : 2.6, ease: 'none', overwrite: true }); if (on) setTimeout(() => feel('warm', 2200), calm ? 0 : 2400); }
   document.addEventListener('turn', e => become(e.detail));
-  document.addEventListener('speak', e => { gsap.killTweensOf(talk); if (calm || !e.detail) { gsap.to(talk, { v: 0, duration: calm ? .01 : .4 }); return; } gsap.timeline().to(talk, { v: 1, duration: .25 }).to(talk, { v: 0, duration: .5 }, Math.max(.3, e.detail / 1000)); });
+  document.addEventListener('speak', e => { gsap.killTweensOf(talk); if (e.detail) lips.say(e.detail.text, e.detail.quick); else lips.stop(); if (calm || !e.detail) { gsap.to(talk, { v: 0, duration: calm ? .01 : .4 }); return; } gsap.timeline().to(talk, { v: 1, duration: .25 }).to(talk, { v: 0, duration: .5 }, 1 + e.detail.text.length / 9); });
+  document.addEventListener('word', e => lips.word(e.detail));
   document.addEventListener('goto', e => { const i = chapters.findIndex(c => c.id === e.detail); if (i >= 0) { go(i, e.target.closest?.('a')); history.replaceState(null, '', '#' + e.detail); } });
   /* small changes only: it settles back to a calm face each time */
   let calmAt = 0; function feel(name, hold = 1600) { gsap.killTweensOf(face.mood); clearTimeout(calmAt); if (his) { gsap.killTweensOf(his.mood); gsap.to(his.mood, { ...his.MOODS[name], duration: calm ? .01 : .9, ease: 'sine.inOut' }); } gsap.to(face.mood, { ...MOODS[name], duration: calm ? .01 : .9, ease: 'sine.inOut' }); if (hold) calmAt = setTimeout(() => feel('neutral', 0), hold); }
@@ -226,7 +228,7 @@ async function start() {
       if (!calm && now > stirAt) { stirAt = now + 6500 + Math.random() * 6000; feel(['notice', 'warm', 'consider'][Math.random() * 3 | 0], 1500 + Math.random() * 1200); }
       const near = Math.max(0, 1 - ptr.idle / 6), tx = lerp(Math.sin(t * .31) * .12, clamp(ptr.x * .34, -.3, .3), near), ty = lerp(0, clamp(-ptr.y * .16, -.16, .16), near) + face.mood.nod, slow = 1 - Math.exp(-dt * 3.2);
       face.group.rotation.y = lerp(face.group.rotation.y, calm ? .1 : tx, slow); face.group.rotation.x = lerp(face.group.rotation.x, calm ? 0 : ty + Math.sin(t * .9) * .008, slow); face.group.rotation.z = lerp(face.group.rotation.z, face.mood.tilt, slow);
-      face.sync(calm ? 0 : near * clamp(ptr.x * 1.3 - face.group.rotation.y, -.9, .9), calm ? 0 : near * clamp(-ptr.y * 1.1, -.7, .7), blink, talk.v);
+      face.sync(calm ? 0 : near * clamp(ptr.x * 1.3 - face.group.rotation.y, -.9, .9), calm ? 0 : near * clamp(-ptr.y * 1.1, -.7, .7), blink, talk.v, calm || turned.v > 0 ? { open: 0, round: 0 } : lips.read(now));
       U.uGather.value = gather; face.silk.scale.copy(face.group.scale); face.silk.position.copy(face.group.position); face.silk.material.uniforms.uWide.value = v.stack ? .6 : 1; face.silk.material.uniforms.uFade.value = here ? 0 : gather * gather; U.uLight.value = wake.light; U.uTime.value = calm ? 0 : t; U.uTouch.value = calm ? 0 : clamp(ptr.speed * .3, 0, .2) + ptr.touch;
       tmp.set(clamp(ptr.x * v.w * .42, -4.2, 4.2), Math.max(1.4, ptr.y * v.h * .3 + 2.2), 5); if (ptr.idle > 5 && !calm) tmp.set(-1 + Math.sin(t * .4) * 2.6, 2.6 + Math.cos(t * .3) * .7, 5); lamp.lerp(tmp, 1 - Math.exp(-dt * 4)); U.uLamp.value.copy(lamp); U.uTurn.value = turned.v; face.group.visible = turned.v < 1;
       if (his) { his.group.visible = turned.v > .3; if (his.group.visible) { const H = his.U; ['scale', 'position', 'rotation'].forEach(p => his.group[p].copy(face.group[p])); ['uGather', 'uLight', 'uTime', 'uTouch', 'uPaper'].forEach(p => { H[p].value = U[p].value; }); H.uLamp.value.copy(lamp); H.uBack.value.copy(U.uBack.value); H.uTurn.value = turned.v; H.uCrop.value = v.stack ? 600 : 700; H.uGrow.value = ink ? 1.6 : 1;
@@ -234,7 +236,7 @@ async function start() {
  } else if (his) his.group.visible = false;
     renderer.render(scene, camera); }
 
-  stage = { refresh(now) { ScrollTrigger.refresh(); measure(); here = -1; update(now); }, st, face, pieces, feel }; window.__stage = stage;
+  stage = { refresh(now) { ScrollTrigger.refresh(); measure(); here = -1; update(now); }, st, face, pieces, feel, lips }; window.__stage = stage;
   // the typeface comes from Google. Give it a moment, but never let a slow connection hold the page: refit the big words when it does arrive
   const link = $('#font'), typeface = new Promise(done => { const load = () => document.fonts.load('800 40px "Atkinson Hyperlegible Next"').then(done, done); if (link.media === 'all') load(); else link.addEventListener('load', () => setTimeout(load)); });
   await Promise.race([typeface, new Promise(r => setTimeout(r, 1200))]); fitWords(); measure(); update(true); typeface.then(() => { fitWords(); measure(); ScrollTrigger.refresh(); update(true); });
