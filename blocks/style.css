@@ -56,7 +56,9 @@ h2.lead { margin-top: 0; }
 /* ---- the bloom that carries far jumps. The circle is small and scaled up, so it stays cheap on a phone; its solid middle is 120px in radius ---- */
 .stage.moving.hopping .word span, .stage.hopping .copy { transition: none; }
 #bloom { position: fixed; z-index: 4; inset: 0; overflow: hidden; pointer-events: none; }
-#bloom i { position: absolute; left: -200px; top: -200px; width: 400px; height: 400px; opacity: 0; transform: scale(0); will-change: transform, opacity; transition: --veil .15s; background: radial-gradient(closest-side, var(--veil) 61%, color-mix(in srgb, var(--veil) 45%, #FF8FB4) 74%, color-mix(in srgb, #FF8A5C 55%, transparent) 86%, transparent); }
+#bloom i { position: absolute; left: -200px; top: -200px; width: 400px; height: 400px; opacity: 0; transform: scale(0); will-change: transform, opacity; transition: --veil .15s; }
+/* the soft edge is a ready-made picture. Drawn live as a gradient, it froze the first jump for about half a second while the browser prepared for it */
+#bloom i::before { content: ''; position: absolute; inset: 13%; border-radius: 50%; --veil: inherit; background: var(--veil); } #bloom i::after { content: ''; position: absolute; inset: 0; background: url(./halo.webp); }
 
 /* ---- skills on the blocks ---- */
 #skills span { padding: 8px 9px; } #skills { gap: 5px; margin: .9rem 0 0; padding: 0; border: 0; min-width: 0; } .skills { padding: 0; list-style: none; } .skills li { margin-bottom: .5em; } .stage .skills { display: none; } #skillSay { margin-top: .7rem; min-height: 6.2em; min-height: 4lh; }
@@ -120,11 +122,15 @@ html:not(.stage) :is(.rail, #knock, #quiet, .see, #skillSay, #tags, #bloom) { di
 @media (max-width: 620px) {
   body { font-size: 16px; line-height: 1.45; } .lead { font-size: 1.22rem; }
   .tools span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } .tools button { padding: 6px 9px; }
-  .chat { right: 10px; width: calc(100vw - 20px); } .chat .asks { flex-wrap: nowrap; max-height: none; margin: 0 -18px; padding: 2px 18px; scrollbar-width: none; } .asks button { flex: none; min-height: 44px; } .orb canvas { width: 56px; height: 56px; } .see span { padding: 8px 10px; }
+  .chat { right: 10px; width: calc(100vw - 20px); } .asks button { min-height: 44px; text-align: left; } .orb canvas { width: 56px; height: 56px; } .see span { padding: 8px 10px; }
   .rail a { width: 58px; } .rail .head { width: 64px; } .rail .open { margin-inline: 2px; } .rail .open .head { width: 60px; padding-inline: 0; } .rail .open .page { width: 45px; } .rail .in > div { gap: 1px; } .rail .in > div::before { margin: 0 3px 0 1px; }
   .stage .fine, .stage #press .copy > .lead + p { font-size: .9rem; }
 
 }
+/* a short phone: once the talk has started, two suggestions leave room to read the answer */
+@media (max-width: 620px) and (max-height: 700px) { .msgs:not(:empty) ~ .asks button:nth-child(3) { display: none; } }
+/* a phone held sideways: the chat takes the full height, and fewer suggestions once the talk has started */
+@media (max-height: 500px) { .chat { bottom: 8px; width: min(520px, calc(100vw - 32px)); max-height: calc(100dvh - 16px); gap: 8px; padding: 14px 16px; } .chat header p { display: none; } .msgs:not(:empty) ~ .asks button:nth-child(n + 2) { display: none; } }
 @media (max-height: 640px) and (min-width: 700px) { body { font-size: 15px; } .stage .fine { display: none; } }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } *, *::before { transition-duration: .01s !important; transition-delay: 0s !important; } }
 .calm, .calm * { scroll-behavior: auto; transition-duration: .01s !important; transition-delay: 0s !important; }
