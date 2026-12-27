@@ -32,6 +32,7 @@ class Voice:
 
 
 def spoken(text):
+    text = re.sub('[\u2018\u2019]', "'", re.sub('[\u2010-\u2013]', '-', text))
     for a, b in SAY + NAMES: text = re.sub(a, b, text)
     return re.sub(r'\s+', ' ', text).strip()
 
@@ -45,18 +46,20 @@ def sentences(text):
     return out
 
 
+BREAKS = [r'(?<=[.!?,;:])\s+', r'\s+(?=(?:and|with|because|which|that|for|so|but|where|who)\s)', r'\s+(?=(?:a|an|the|to|in|on|at|by|from|of|as)\s)', r'\s+']
+
+
 def pieces(text):
-    """A live answer in pieces, each at most a little longer than the one before. The server needs about 0.8 seconds for each second of speech, so this way the next piece is ready in time."""
-    bits = []
-    for b in re.split(r'(?<=[.!?,;:])\s+', text): bits += [b] if len(b) <= 90 else re.split(r'\s+(?=(?:and|with|because|which|that|for|so|but|where|who)\s)', b)
-    out, room = [], 60
-    for b in bits:
-        if not re.search(r'\w', b): continue
-        if out and (len(out[-1]) < 30 or len(out[-1]) + len(b) < room): out[-1] += ' ' + b
-        else:
-            if out: room = min(200, max(60, 1.2 * len(out[-1])))
-            out.append(b)
-    return out
+    """A live answer in pieces, each at most a little longer than the one before. The server needs about 0.85 seconds for each second of speech, so this way the next piece is ready in time. Cuts at a pause if there is one, else where a new phrase starts."""
+    out, room = [], 64
+    while text:
+        if len(text) <= room + 15: out.append(text); break
+        for b in BREAKS:
+            cuts = [m for m in re.finditer(b, text) if room * .55 <= m.start() <= room]
+            if cuts: break
+        cut = cuts[-1] if cuts else re.search(r'\s+|$', text[room:]); at = 0 if cuts else room
+        out.append(text[:at + cut.start()]); text = text[at + cut.end():]; room = min(200, max(60, int(1.15 * len(out[-1]))))
+    return [p for p in out if re.search(r'\w', p)]
 
 
 def loud(wav):

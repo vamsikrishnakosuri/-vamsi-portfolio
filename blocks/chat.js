@@ -23,17 +23,21 @@ let guard = 0, told = false, quietAt = 0;   // quietAt: when the voice was last 
 function cut() { if (synth.speaking || synth.pending) { synth.cancel(); quietAt = Math.max(quietAt, performance.now() + 60); } }
 let resume = null, over = null; const signed = new Map();   // resume: set while she waits because somebody spoke. over: the ear that notices it. signed: answers the server may say aloud
 function hush() { clearTimeout(guard); saying = []; resume = null; over?.drop(); box.onplaying = box.onended = box.onerror = null; if (!box.paused) box.pause(); if (synth) cut(); tell('speak', 0); }
-function speak(text) { last = text; hush(); list.querySelector('.hearit')?.remove(); if (!aloud()) { offer(); again(); return; } const id = clipOf(text); if (clips[id]) play(text, () => ({ src: `/voice/${id}.mp3`, lips: clips[id] })); else if (signed.has(text)) play(text, i => live(text, i)); else spare(text); }
+function speak(text, filled) { last = text; if (filled && aloud() && signed.has(text)) { play(text, i => live(text, i), filled); return; } hush(); list.querySelector('.hearit')?.remove(); if (!aloud()) { offer(); again(); return; } const id = clipOf(text); if (clips[id]) play(text, () => ({ src: `/voice/${id}.mp3`, lips: clips[id] })); else if (signed.has(text)) play(text, i => live(text, i)); else spare(text); }
+/* "Let me think about that", while the AI writes and the server prepares her voice. Gives a promise: done talking */
+function fill() { const id = clipOf(LINES.think); if (!aloud() || !clips[id]) return null; hush(); saying = [id];
+  return new Promise(ok => { const done = () => { clearTimeout(late); if (box.onended === done) { box.onplaying = box.onended = box.onerror = null; tell('speak', 0); } ok(); }, late = setTimeout(done, 3500);
+    box.onplaying = () => tell('speak', { text: LINES.think, clip: clips[id], clock: () => box.currentTime }); box.onended = box.onerror = done; if (!isOpen()) session('playback'); box.src = `/voice/${id}.mp3`; box.play().catch(done); }); }
 const spare = text => { if (synth) begin(text); else again(); };
 /* one sentence of a live answer, in her own voice */
 async function live(text, part) { const r = await fetch('/api/say', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ text, sig: signed.get(text), part }), signal: AbortSignal.timeout(part ? 20000 : 11000) }); if (!r.ok) throw new Error('no voice'); const d = await r.json();
   return { src: URL.createObjectURL(new Blob([Uint8Array.from(atob(d.audio), c => c.charCodeAt(0))], { type: 'audio/wav' })), lips: d.lips, more: part + 1 < d.parts }; }
 /* plays one piece after another, fetching the next while this one sounds. If the first can't be had, the browser's voice takes over */
-function play(text, piece) { const mine = saying = [text], on = () => saying === mine; let begun = false; const got = [], get = i => { if (!got[i]) { got[i] = piece(i); got[i].then?.(n => { if (on() && n.more) get(i + 1); }, () => {}); } return got[i]; }; const end = () => { if (!on()) return; hush(); again(); }, other = () => { if (!on()) return; if (begun) { end(); return; } hush(); spare(text); };
+function play(text, piece, filled) { const mine = saying = [text], on = () => saying === mine; let begun = false; const got = [], get = i => { if (!got[i]) { got[i] = piece(i); got[i].then?.(n => { if (on() && n.more) get(i + 1); }, () => {}); } return got[i]; }; const end = () => { if (!on()) return; hush(); again(); }, other = () => { if (!on()) return; if (begun) { end(); return; } hush(); spare(text); };
   const step = (now, i) => { if (!on()) return; if (resume) { resume = () => step(now, i); return; } 
     box.onplaying = () => { if (!on() || resume) return; begun = true; clearTimeout(guard); guard = setTimeout(end, now.lips[0].length * 50 + 6000); tell('speak', { text, clip: now.lips, clock: () => box.currentTime }); watch(); };
     box.onended = () => { if (!on()) return; clearTimeout(guard); tell('speak', 0); if (now.src.startsWith('blob:')) URL.revokeObjectURL(now.src); if (now.more) get(i + 1).then(n => step(n, i + 1), end); else end(); }; box.onerror = other; box.src = now.src; guard = setTimeout(other, 6000); box.play().catch(e => { if (e.name !== 'AbortError') other(); }); };
-  if (!isOpen()) session('playback'); const first = get(0), rest = quietAt - performance.now(); if (first.then) first.then(n => step(n, 0), other); else if (rest > 0) setTimeout(() => step(first, 0), rest); else step(first, 0); }
+  if (!isOpen()) session('playback'); const first = get(0), rest = quietAt - performance.now(); if (first.then) Promise.all([first, filled]).then(([n]) => step(n, 0), other); else if (rest > 0) setTimeout(() => step(first, 0), rest); else step(first, 0); }
 /* somebody spoke while she was talking: she stops at once and listens. A cough, or her own echo, and she goes on where she was */
 function hold() { clearTimeout(guard); resume = () => { if (!box.ended) box.play().catch(() => {}); }; if (!box.paused) box.pause(); tell('speak', 0); }
 function goOn() { const go = resume; resume = null; if (go && saying.length) go(); else { hush(); again(); } }
@@ -100,10 +104,10 @@ async function ask(text, spoken) { if (!spoken) endTalk(); const mine = ++turn, 
   if (move) { if (!html.classList.contains('stage')) { answer(LINES.plain, null, mine, 0); return; }
     if (!docked) show(false); if (him !== (move === 'him')) { him = !him; tell('turn', him); label(); } answer(him ? LINES.him : LINES.her, him ? 'me' : null, mine, 900); return; }
   if (ready) { answer(ready.say, ready.go, mine, 260); return; }
-  const wait = put('ai wait', 'Thinking'); list.scrollTop = list.scrollHeight; busy = 1; tell('ai', 'wait'); let out = '';
+  const wait = put('ai wait', 'Thinking'); list.scrollTop = list.scrollHeight; busy = 1; tell('ai', 'wait'); let out = ''; const filled = spoken && !(own && !isOpen()) ? fill() : null;
   try { const r = await fetch('/api/chat', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ as: 'ai', messages: log.slice(-8) }), signal: AbortSignal.timeout(20000) }); const d = r.ok ? await r.json() : {}; out = d.reply || ''; if (d.sig) signed.set(out, d.sig); } catch (e) { out = ''; }
   if (mine !== turn) return; wait.remove(); busy = 0; tell('ai', 'idle'); if (out) log.push({ role: 'assistant', content: out }); else log.pop();
-  const near = findAnswer(text, true); out = out || near?.say || LINES.lost; put('ai', out, near?.go); speak(out); }
+  const near = findAnswer(text, true); out = out || near?.say || LINES.lost; put('ai', out, near?.go); speak(out, filled); }
 const queue = ANSWERS.filter(a => a.start), chip = () => { const b = document.createElement('button'); b.type = 'button'; chips.append(b); return b; };   // two questions at a time: the one you ask makes room for the next
 for (let i = 0; i < 2; i++) { const b = chip(); let a = queue.shift(); b.textContent = a.ask; b.onclick = () => { const now = a; queue.push(a); a = queue.shift(); b.textContent = a.ask; ask(now.ask); }; }
 const swap = chip(), label = () => { swap.textContent = him ? 'Turn back' : 'Transform to Vamsi'; }; swap.onclick = () => ask(swap.textContent); label();
