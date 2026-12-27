@@ -45,6 +45,20 @@ def sentences(text):
     return out
 
 
+def pieces(text):
+    """A live answer in pieces, each at most a little longer than the one before. The server needs about 0.8 seconds for each second of speech, so this way the next piece is ready in time."""
+    bits = []
+    for b in re.split(r'(?<=[.!?,;:])\s+', text): bits += [b] if len(b) <= 90 else re.split(r'\s+(?=(?:and|with|because|which|that|for|so|but|where|who)\s)', b)
+    out, room = [], 60
+    for b in bits:
+        if not re.search(r'\w', b): continue
+        if out and (len(out[-1]) < 30 or len(out[-1]) + len(b) < room): out[-1] += ' ' + b
+        else:
+            if out: room = min(200, max(60, 1.2 * len(out[-1])))
+            out.append(b)
+    return out
+
+
 def loud(wav):
     """Even and strong enough for a phone's small speaker: 5 dB up, with the peaks held down gently."""
     x = wav * (.89 / max(1e-4, np.abs(wav).max())) * 1.8; n = 120; k = len(x) // n + 1
@@ -104,10 +118,10 @@ class handler(BaseHTTPRequestHandler):
         except (ValueError, TypeError, AttributeError): return self.reply(400, {'error': 'Send { text, sig, part }.'})
         except Exception as e: print('say', type(e).__name__, e); return self.reply(502, {'error': 'No voice right now.'})
         if not hmac.compare_digest(hmac.new(key.encode(), ('say:' + text).encode(), hashlib.sha256).hexdigest().encode(), str(body.get('sig', '')).encode()): return self.reply(403, {'error': 'I only say my own answers.'})
-        parts = sentences(spoken(text[:1200]))
+        parts = pieces(spoken(text[:1200]))
         if not 0 <= part < len(parts): return self.reply(400, {'error': 'No such part.'})
         try:
-            wav = np.concatenate([np.zeros(1200, np.float32), loud(voice().sentence(parts[part])), np.zeros(4300, np.float32)]); file = io.BytesIO()
+            rest = 4300 if parts[part][-1] in '.!?' else 1900 if parts[part][-1] in ',;:' else 1; wav = np.concatenate([np.zeros(240 if part else 1200, np.float32), loud(voice().sentence(parts[part])), np.zeros(rest, np.float32)]); file = io.BytesIO()
             with wave.open(file, 'wb') as f: f.setnchannels(1); f.setsampwidth(2); f.setframerate(RATE); f.writeframes((wav * 32767).astype('<i2').tobytes())
             self.reply(200, {'audio': base64.b64encode(file.getvalue()).decode(), 'lips': lips(wav), 'parts': len(parts)})
         except Exception as e: print('say', type(e).__name__, e); self.reply(502, {'error': 'No voice right now.'})
