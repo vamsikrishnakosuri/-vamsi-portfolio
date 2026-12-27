@@ -1,0 +1,5 @@
+{
+  "functions": {
+    "api/say.py": { "maxDuration": 60, "excludeFiles": "{node_modules,public,dist,blocks,old,tools}/**" }
+  }
+}
